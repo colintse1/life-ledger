@@ -60,12 +60,19 @@ items:[{id:"weight",n:"體重",t:"num",u:"kg",w:"t"},{id:"act",n:"行動指數(�
 const SEED=[["譚仔三哥米線",78,"JPY","信用卡/銀行扣款",null,"外食及飲品",""],["駐車場",63,"JPY","現金",null,"車用支出","駐車場"],["高速道路料金",57,"JPY","信用卡/銀行扣款",null,"車用支出","高速道路料金"],["肉のハナマサ",56,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["業務スーパー",47,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["Amazon",42,"JPY","信用卡/銀行扣款",null,"購物及日用品",""],["ひまわり青果",37,"JPY","PayPay",null,"食品雜貨",""],["オーケー",35,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["サミット",31,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["Daiso",28,"JPY","信用卡/銀行扣款",null,"購物及日用品",""],["ニキ先生",28,"JPY","PayPay",3000,"教育及學習",""],["現金回贈",27,"JPY","匯豐扣賬卡",null,"金融及稅務","現金回贈"],["Suicaカード",26,"JPY","信用卡/銀行扣款",null,"交通","Suicaカード"],["まいばすけっと",23,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["セフンーイレブン",21,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["Tata",19,"JPY","信用卡/銀行扣款",null,"收入及退款","","r"],["コスモ",19,"JPY","信用卡/銀行扣款",null,"車用支出","ガソリン"],["ドン・キホーテ",17,"JPY","信用卡/銀行扣款",null,"購物及日用品",""],["三代目茂蔵",16,"JPY","現金",null,"外食及飲品",""],["京和商店",13,"JPY","PayPay",null,"食品雜貨",""]];
 const DEFCATS=[{n:"食品雜貨"},{n:"外食及飲品"},{n:"飲酒"},{n:"煙"},{n:"交通",s:["八達通","Suicaカード","Pasmoカード","タクシー","バス","その他"]},{n:"車用支出",s:["ガソリン","駐車場","高速道路料金","トンネル","その他"]},{n:"居住支出",s:["管理費","水道局","電気代","ガス代","差餉","家賃","住宅ローン","その他"]},{n:"通訊及網絡"},{n:"醫療保健"},{n:"保險"},{n:"教育及學習"},{n:"捐款"},{n:"娛樂及閱讀"},{n:"購物及日用品"},{n:"旅行",s:["航空券","ホテル","ビザ","両替","その他"]},{n:"家人及轉帳"},{n:"金融及稅務",s:["現金回贈","利息","その他"]},{n:"收入及退款"},{n:"個人護理"},{n:"家務及人工"}];
 const DEFTRK=["ガス代=居住支出›ガス代","電気代=居住支出›電気代","水道局=居住支出›水道局","Softbank","IIJ","匯豐基金保險","ネコ天ハウス"],DEFRENT=["籐屋商事","ウエルスパーク"];
+const DEFFIX=["居住支出›住宅ローン","居住支出›ガス代","居住支出›電気代","居住支出›水道局","居住支出›管理費","居住支出›家賃","居住支出›差餉","IIJ","Softbank","Sompo>50000","固定資產稅","固定資産税","国定資産税","住民税","国税庁","JAF年費"];
+function fixRule(t){let amt=0;const m=t.match(/^(.*?)>(\d+(?:\.\d+)?)$/);if(m){t=m[1].trim();amt=+m[2]}
+ if(t.includes("›")){const[g,s]=t.split("›").map(x=>x.trim());return(n,G,S,a)=>G===g&&S===s&&Math.abs(a)>=amt}
+ if(cfg.cats.some(c=>c.n===t))return(n,G,S,a)=>G===t&&Math.abs(a)>=amt;
+ const k=t.toLowerCase();return(n,G,S,a)=>!!k&&String(n).toLowerCase().includes(k)&&Math.abs(a)>=amt}
+const fixHit=(n,g,s,a)=>(cfg.fix||DEFFIX).some(t=>fixRule(String(t).trim())(n,g,s,a));
+function updFix(){if(fixTouched&&$("#en").value===fixName)return;fixTouched=false;const z=$("#ez");if(z)z.checked=fixHit($("#en").value,$("#eg").value,$("#es").value,parseFloat($("#ea").value)||0)}
 const TT={"":"—",x:"公務(可報銷)",r:"公司退回"};
 const calc=(t,T)=>{t=String(t||"").trim().replace(/[Tt總]/g,"("+T+")");if(!t)return 0;if(!/^[0-9+\-*/().\s]+$/.test(t))return NaN;try{const v=Function('"use strict";return ('+t+')')();return isFinite(v)?Math.round(v*100)/100:NaN}catch(e){return NaN}};
 const parts=e=>{const o=[],sp=e.sp||{};let m=e.a;for(const k in sp)if(sp[k]>0){o.push({g:k,s:"",a:sp[k]});m-=sp[k]}o.push({g:e.g||"",s:e.s||"",a:m});return o};
 const gSum=(es,g)=>{const o={};es.forEach(e=>{if(e.k===false||e.a<=0)return;parts(e).forEach(p=>{if(p.g===g)o[e.c]=(o[e.c]||0)+p.a})});return o};
 const gTxt=o=>{const k=Object.keys(o);return k.length?k.map(c=>c+" "+o[c].toLocaleString(undefined,{maximumFractionDigits:2})).join(" / "):"—"};
-let cfg=null,M={},idx=[],FQ={},ed=TODAY,idate=null,lastCur="JPY",lastPay="現金",busy=false,timer=null,dp=null,ei=null;
+let cfg=null,M={},idx=[],FQ={},ed=TODAY,idate=null,lastCur="JPY",lastPay="現金",busy=false,timer=null,dp=null,ei=null,fixTouched=false,fixName="";
 const msg=t=>{$("#st").textContent=t};
 const ld=k=>IDB.get(k),sv=(k,o)=>IDB.set(k,o),mk=d=>"m"+d.slice(0,7);
 async function gm(d){const k=mk(d);if(!M[k])M[k]=await ld(k)||{days:{}};return M[k]}
@@ -77,7 +84,7 @@ const chips=()=>fav().map(([k])=>`<button class="btn g" style="margin:3px 3px 0 
 const catOpts=sel=>`<option value="">—</option>`+cfg.cats.map(c=>`<option${c.n===sel?" selected":""}>${esc(c.n)}</option>`).join("");
 const subOpts=(cat,sel)=>{const c=cfg.cats.find(x=>x.n===cat);return c&&c.s&&c.s.length?`<option value="">—</option>`+c.s.map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join(""):`<option value="">(無子分類)</option>`};
 function pick(k){const f=fav().find(x=>x[0]===k);if(!f)return;const v=f[1];$("#en").value=k;if(v.c&&cfg.cur.includes(v.c))$("#ec").value=v.c;if(v.p&&cfg.pay.includes(v.p))$("#ep").value=v.p;$("#ea").value=v.a!=null?v.a:"";
- $("#eg").value=v.g||"";$("#es").innerHTML=subOpts(v.g||"",v.s||"");$("#etx").value=v.tt||"";$("#erf").value=v.rf?"1":"";$("#ea").focus()}
+ $("#eg").value=v.g||"";$("#es").innerHTML=subOpts(v.g||"",v.s||"");$("#etx").value=v.tt||"";$("#erf").value=v.rf?"1":"";fixTouched=false;updFix();$("#ea").focus()}
 function bump(n,a,c,p,g,s,tt,rf){const o=FQ[n]||{},b=(SEED.find(x=>x[0]===n)||[])[1]||0;FQ[n]={n:(o.n||b)+1,c,p,g,s,tt:tt||"",rf:!!rf,la:a,a:o.la===a?a:null}}
 function tot(e){const o={};e.forEach(x=>{if(x.k!==false)o[x.c]=(o[x.c]||0)+x.a});return Object.entries(o).map(([c,a])=>c+" "+a.toLocaleString(undefined,{maximumFractionDigits:2})).join(" / ")||"—"}
 function fld(it,val){const id="f_"+it.id,v=val==null?"":val;
@@ -100,21 +107,22 @@ async function rIn(){
  <div class="r"><div><label>子分類</label><select id="es">${subOpts(ev.g||"",ev.s||"")}</select></div><div><label>標籤(可留空)</label><input id="et" value="${esc(ev.t||"")}"></div></div>
  <label>Tata(公司報銷)</label><select id="etx"><option value="">—</option><option value="x"${ev.tt==="x"?" selected":""}>公務支出(可報銷)</option><option value="r"${ev.tt==="r"?" selected":""}>公司退回(輸入正數)</option></select>
  <div class="r"><div><label>其中飲酒金額(可輸入算式,T=總額)</label><input id="ew" value="${E&&E.sp&&E.sp["飲酒"]?E.sp["飲酒"]:""}" placeholder="例如 T-1344-107"></div><div><label>其中煙金額</label><input id="esk" value="${E&&E.sp&&E.sp["煙"]?E.sp["煙"]:""}" placeholder="例如 580"></div></div>
- <label><input type="checkbox" id="ek" ${E&&E.k===false?"":"checked"} style="width:auto"> 計入每日合計</label><button class="btn" id="aex">${E?"更新支出":"加入支出"}</button>${E?` <button class="btn g" id="cex">取消編輯</button>`:""}</div>
+ <label><input type="checkbox" id="ek" ${E&&E.k===false?"":"checked"} style="width:auto"> 計入每日合計</label>
+ <label><input type="checkbox" id="ez" ${E&&E.z?"checked":""} style="width:auto"> 必然支出(例如水電煤、供樓;不計入每日消費和每日平均)</label><button class="btn" id="aex">${E?"更新支出":"加入支出"}</button>${E?` <button class="btn g" id="cex">取消編輯</button>`:""}</div>
  <div class="cd"><h2>${ed} 的支出</h2>${ex||'<span class="mu">還沒有記錄</span>'}<div class="it"><b>合計</b><b>${esc(tot(dY.e))}</b></div></div>`;
  $("#ed").onchange=e=>{ed=e.target.value||TODAY;ei=null;rIn()};$("#id").onchange=e=>{idate=e.target.value||(cfg.itemDay==="t"?TODAY:YDAY);rIn()};document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>pick(b.dataset.ch));
- $("#eg").onchange=()=>{$("#es").innerHTML=subOpts($("#eg").value,"")};
+ fixTouched=!!E;fixName=E?E.n:"";$("#eg").onchange=()=>{$("#es").innerHTML=subOpts($("#eg").value,"");updFix()};$("#es").onchange=updFix;$("#en").addEventListener("input",updFix);$("#ea").addEventListener("input",updFix);$("#ez").onclick=()=>{fixTouched=true;fixName=$("#en").value};
  $("#sdv").onclick=async()=>{for(const i of it){const d=i.w==="t"?dT:dI,v=$("#f_"+i.id).value;
    if(v==="")delete d.v[i.id];else d.v[i.id]=i.t==="yn"?v:Number(v)}
    await sm(idate);await sm(wd);$("#sdv").textContent="已儲存 ✓";setTimeout(()=>$("#sdv")&&($("#sdv").textContent="儲存每日項目"),1500)};
  $("#aex").onclick=async()=>{const n=$("#en").value.trim();let a=parseFloat($("#ea").value);if(!n||isNaN(a))return;
    lastCur=$("#ec").value;lastPay=$("#ep").value;const p=lastPay,tt=$("#etx").value,g=$("#eg").value,s=$("#es").value,k=$("#ek").checked&&p!=="樂天Pay(積分)";
-   if(tt==="r"||$("#erf").value==="1")a=-Math.abs(a);const en={n,a,c:lastCur,p,g,s,t:$("#et").value.trim(),k};if(tt)en.tt=tt;
+   if(tt==="r"||$("#erf").value==="1")a=-Math.abs(a);const en={n,a,c:lastCur,p,g,s,t:$("#et").value.trim(),k};if(tt)en.tt=tt;if($("#ez").checked)en.z=true;
    if(a>0){const w=calc($("#ew").value,a),sk=calc($("#esk").value,a);
     if(isNaN(w)||isNaN(sk)||w<0||sk<0){msg("⚠ 酒類或煙的金額算式不正確");return}
     if(w+sk>a+0.005){msg("⚠ 酒類加煙的金額不能大於總額");return}
     if(w>0||sk>0){en.sp={};if(w>0)en.sp["飲酒"]=w;if(sk>0)en.sp["煙"]=sk}}
-   if(E){const o=dY.e[ei];if(o.z)en.z=o.z;if(o.tv!=null){en.tv=o.tv;en.tc=o.tc;en.r=o.r}dY.e[ei]=en;ei=null}else{dY.e.push(en);bump(n,Math.abs(a),lastCur,p,g,s,tt,a<0&&tt!=="r");await sv("freq",FQ)}
+   if(E){const o=dY.e[ei];if(o.tv!=null){en.tv=o.tv;en.tc=o.tc;en.r=o.r}dY.e[ei]=en;ei=null}else{dY.e.push(en);bump(n,Math.abs(a),lastCur,p,g,s,tt,a<0&&tt!=="r");await sv("freq",FQ)}
    await sm(ed);rIn()};
  if(E)$("#cex").onclick=()=>{ei=null;rIn()};
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{dY.e.splice(+b.dataset.del,1);ei=null;await sm(ed);rIn()});
@@ -132,12 +140,14 @@ function rSe(){const it=cfg.items.map((i,n)=>`<div class="it"><span>${esc(i.n)} 
  $("#se").innerHTML=`<div class="cd"><h2>每日項目</h2>${it}<label>新增項目名稱</label><input id="nn"><div class="r"><div><label>類型</label><select id="nt"><option value="int">整數</option><option value="num">小數</option><option value="yn">是/否</option></select></div><div><label>單位</label><input id="nu"></div></div><label>記錄哪一天</label><select id="nw"><option value="y">昨天</option><option value="t">今天</option></select><button class="btn" id="ni">新增項目</button></div>
  <div class="cd"><h2>分類(每行一個,冒號後是子分類,用逗號分隔)</h2><textarea id="ct">${esc(cfg.cats.map(c=>c.n+(c.s&&c.s.length?": "+c.s.join(","):"")).join("\n"))}</textarea><button class="btn" id="cs">儲存分類</button></div>
  <div class="cd"><h2>每日項目的預設日期</h2><select id="idd"><option value="y"${cfg.itemDay==="t"?"":" selected"}>昨天(今天輸入昨天的數據;體重記今天)</option><option value="t"${cfg.itemDay==="t"?" selected":""}>今天</option></select></div>
+ <div class="cd"><h2>必然支出的自動規則(每行一個)</h2><p class="mu">符合規則的支出,輸入時「必然支出」會自動打勾(仍可逐筆更改)。寫法:「分類›子分類」、「分類」、項目名稱(名稱包含該字),後面可加「>金額」表示金額達到該數才算,例如 Sompo>50000。</p><textarea id="fx">${esc((cfg.fix||DEFFIX).join("\n"))}</textarea><button class="btn" id="fxs">儲存規則</button></div>
  <div class="cd"><h2>年度總覽的追蹤項目(每行一個)</h2><p class="mu">寫法:「顯示名稱=分類›子分類」、「顯示名稱=分類」或直接寫項目名稱(名稱包含該字就計入)。</p><textarea id="tk">${esc((cfg.trk||[]).join("\n"))}</textarea><h2 style="margin-top:12px">租金收入項目名稱(用逗號分隔)</h2><input id="rn" value="${esc((cfg.rent||[]).join(","))}"><button class="btn" id="tks">儲存追蹤項目</button></div>
  <div class="cd"><h2>幣種(用逗號分隔)</h2><input id="cu" value="${esc(cfg.cur.join(","))}"><h2 style="margin-top:14px">付款方式(用逗號分隔)</h2><input id="pa" value="${esc(cfg.pay.join(","))}"><button class="btn" id="sc">儲存</button></div>`;
  document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=async()=>{const i=cfg.items[+b.dataset.tg];i.off=!i.off;await scfg();rSe()});
  $("#ni").onclick=async()=>{const n=$("#nn").value.trim();if(!n)return;cfg.items.push({id:"i"+Date.now(),n,t:$("#nt").value,u:$("#nu").value.trim(),w:$("#nw").value});await scfg();rSe()};
  $("#cs").onclick=async()=>{cfg.cats=$("#ct").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.search(/[:：]/);return i<0?{n:l}:{n:l.slice(0,i).trim(),s:l.slice(i+1).split(/[,、，]/).map(x=>x.trim()).filter(Boolean)}});await scfg();$("#cs").textContent="已儲存 ✓"};
  $("#idd").onchange=async()=>{cfg.itemDay=$("#idd").value;idate=null;await scfg()};
+ $("#fxs").onclick=async()=>{cfg.fix=$("#fx").value.split("\n").map(l=>l.trim()).filter(Boolean);await scfg();$("#fxs").textContent="已儲存 ✓"};
  $("#tks").onclick=async()=>{cfg.trk=$("#tk").value.split("\n").map(l=>l.trim()).filter(Boolean);cfg.rent=$("#rn").value.split(/[,、，]/).map(x=>x.trim()).filter(Boolean);await scfg();$("#tks").textContent="已儲存 ✓"};
  $("#sc").onclick=async()=>{const f=s=>s.split(",").map(x=>x.trim()).filter(Boolean);cfg.cur=f($("#cu").value);cfg.pay=f($("#pa").value);await scfg();$("#sc").textContent="已儲存 ✓"}}
 /* ---------- charts (same set as the 2026 Excel) ---------- */
@@ -254,7 +264,7 @@ async function rYr(){
   {name:"追蹤項目",rows:[hd(["項目","全年","÷12","÷有記錄月份",...mh.slice(1)]),rowAvg("Tata 公務支出",TX),rowAvg("Tata 公司退回",TR),rowAvg("Tata 淨額",TX.map((v,i)=>v-TR[i])),...trk.map((s,i)=>rowAvg(s.label,T[i]))]},
   {name:"租金收入",rows:[hd(["項目","全年(記錄值)","÷12","÷有記錄月份",...mh.slice(1)]),...rent.map((s,i)=>rowAvg(s.label,RN[i])),["租金收入合計",fm2(-rt),fm2(-rt/12),dm?fm2(-rt/dm):""]]},
   {name:"分類平均",rows:[hd(["分類","全年","÷12","÷有記錄月份",...mh.slice(1)]),...catRows.map(([n,m])=>rowAvg(n.trim(),m))]},
-  {name:"外幣支出",rows:[hd(["月份",...fxc,...(hk?["其中匯豐基金保險"]:[])]),...MO.map(M=>[M.m+"月",...fxc.map(k=>fm2(FX[k][M.m-1])),...(hk?[fm2(HI[M.m-1])]:[])]),["年結",...fxc.map(k=>fm2(sum(FX[k]))),...(hk?[fm2(sum(HI))]:[])]]}]};bindEx();
+  {name:"外幣支出",rows:[hd(["月份",...fxc,...(hk?["其中匯豐基金保險"]:[])]),...MO.map(M=>[M.m+"月",...fxc.map(k=>fm2(FX[k][M.m-1])),...(hk?[fm2(HI[M.m-1])]:[])]),["年結",...fxc.map(k=>fm2(sum(FX[k]))),...(hk?[fm2(sum(HI))]:[])]]}]};bindEx("#yr");
  $("#yy").onchange=e=>{yrY=e.target.value;yrC=null;rYr()};$("#yc").onchange=e=>{yrC=e.target.value;rYr()};
  document.querySelectorAll("[data-inc]").forEach(i=>i.onchange=async()=>{const m=+i.dataset.inc,v=parseFloat(i.value),d=y+"-"+pad(m)+"-01",mo=await gm(d);mo.inc=(mo.inc||[]).filter(x=>x.c!==c);if(v>0)mo.inc.push({a:v,c});await sm(d);rYr()})}
 /* ---------- search, report, export ---------- */
@@ -298,8 +308,8 @@ function period(){const t=$("#pt").value;let f,to,l;
 function showP(){const t=$("#pt").value;$("#pm").style.display=t==="m"?"":"none";$("#py").style.display=t==="y"?"":"none";$("#pc").style.display=t==="c"?"":"none"}
 function rSr(){$("#sr").innerHTML=periodUI()+`<div class="cd noprint"><h2>搜尋條件(可留空)</h2><label>項目名稱或標籤包含</label><input id="qk" placeholder="例如:コスモ"><div class="r"><div><label>分類</label><select id="qc">${catOpts("")}</select></div><div><label>子分類</label><select id="qs"><option value="">—</option></select></div></div><label>報告的圖表及分類使用的幣種</label><select id="qcur"><option value="">自動(記錄最多的幣種)</option>${cfg.cur.map(c=>`<option>${esc(c)}</option>`).join("")}</select><button class="btn" id="qb">搜尋</button> <button class="btn g" id="rb">產生期間報告</button></div><div id="sro"></div>`;
  showP();$("#pt").onchange=showP;$("#qc").onchange=()=>{$("#qs").innerHTML=subOpts($("#qc").value,"")};$("#qb").onclick=doSearch;$("#rb").onclick=doReport}
-const exBtns=()=>`<div class="noprint"><button class="btn g" id="xp">輸出 PDF</button> <button class="btn g" id="xx">輸出 Excel (.xlsx)</button><p class="mu">輸出 PDF:在列印畫面選「儲存為 PDF」。</p></div>`;
-function bindEx(){$("#xp").onclick=()=>window.print();$("#xx").onclick=async()=>{try{await saveBlob("life-ledger-"+(srR.type==="search"?"search":"report")+"-"+TODAY+".xlsx",xlsxBlob(srR.sheets))}catch(e){msg("⚠ 輸出失敗:"+(e&&e.message||e))}}}
+const exBtns=()=>`<div class="noprint"><button class="btn g xp">輸出 PDF</button> <button class="btn g xx">輸出 Excel (.xlsx)</button><p class="mu">輸出 PDF:在列印畫面選「儲存為 PDF」。</p></div>`;
+function bindEx(r){const q=x=>document.querySelector(r+" "+x);q(".xp").onclick=()=>window.print();q(".xx").onclick=async()=>{try{await saveBlob("life-ledger-"+(srR.type==="search"?"search":"report")+"-"+TODAY+".xlsx",xlsxBlob(srR.sheets))}catch(e){msg("⚠ 輸出失敗:"+(e&&e.message||e))}}}
 const ymList=(f,t)=>{const o=[];let y=+f.slice(0,4),m=+f.slice(5,7);const ey=+t.slice(0,4),em=+t.slice(5,7);while(y<ey||(y===ey&&m<=em)){o.push(y+"-"+pad(m));m++;if(m>12){m=1;y++}}return o};
 async function doSearch(){const P=period(),kw=$("#qk").value.trim().toLowerCase(),cat=$("#qc").value,sub=$("#qs").value,days=await loadRange(P.f,P.to);
  const rows=[],tot={},bym={};let first=null,last=null;
@@ -317,7 +327,7 @@ async function doSearch(){const P=period(),kw=$("#qk").value.trim().toLowerCase(
  const H=["日期","項目","金額","幣種","分類","子分類","付款方式","標籤","Tata","計入每日合計"];
  srR={type:"search",sheets:[{name:"摘要",rows:[Object.assign(["項目","內容"],{hd:1}),["期間",P.l],["條件",cond],["符合筆數",rows.length],...Object.entries(tot).map(([c,a])=>["合計 "+c,fm2(a)]),["最早出現",first||""],["最近出現",last||""]]},
   {name:"按月",rows:[Object.assign(["月份","幣種","金額"],{hd:1}),...ymk.flatMap(m=>Object.entries(bym[m]).map(([c,a])=>[m,c,fm2(a)]))]},
-  {name:"明細",rows:[Object.assign(H,{hd:1}),...sorted.map(r=>[r.d,r.e.n,fm2(r.a),r.e.c,r.e.g||"",r.e.s||"",r.e.p||"",r.e.t||"",TT[r.e.tt||""]==="—"?"":TT[r.e.tt],r.e.k===false?"否":"是"])]}]};bindEx()}
+  {name:"明細",rows:[Object.assign(H,{hd:1}),...sorted.map(r=>[r.d,r.e.n,fm2(r.a),r.e.c,r.e.g||"",r.e.s||"",r.e.p||"",r.e.t||"",TT[r.e.tt||""]==="—"?"":TT[r.e.tt],r.e.k===false?"否":"是"])]}]};bindEx("#sro")}
 async function doReport(){const P=period(),o=$("#sro");o.innerHTML='<div class="cd mu">計算中…</div>';const days=await loadRange(P.f,P.to);
  const cc={};days.forEach(({x})=>x.e.forEach(e=>{if(e.k!==false)cc[e.c]=(cc[e.c]||0)+1}));
  const cur=$("#qcur").value||Object.keys(cc).sort((a,b)=>cc[b]-cc[a])[0]||"JPY",curs=Object.keys(cc).sort((a,b)=>cc[b]-cc[a]).slice(0,4);if(!curs.includes(cur))curs.unshift(cur);
@@ -351,7 +361,7 @@ async function doReport(){const P=period(),o=$("#sro");o.innerHTML='<div class="
   {name:"分類消費",rows:[hd(["分類","金額("+cur+")","佔比"]),...crAll.map(([k,v])=>[k,fm2(v),ctot?Math.round(v/ctot*1000)/1000:0])]},{name:"項目排行",rows:[hd(["排名","項目","金額("+cur+")"]),...ir.map(([k,v],i)=>[i+1,k,fm2(v)])]},
   {name:"每月",rows:[hd(["月份","消費("+cur+")","收入("+cur+")","步數","吸煙支數","行動數"]),...ml.map(m=>[m,fm2(mon[m].sp),fm2(mon[m].inc),mon[m].st,mon[m].cg,mon[m].ac])]},
   {name:"明細",rows:[hd(["日期","項目","金額","幣種","分類","子分類","付款方式","標籤","Tata","計入每日合計","其中飲酒","其中煙"]),...detail]},
-  {name:"每日項目",rows:[hd(["日期","飲酒","行動","吸煙","步數","步數排名","體重"]),...days.filter(({x})=>Object.keys(x.v).length).map(({d,x})=>[d,x.v.drk||"",x.v.act==null?"":x.v.act,x.v.cig==null?(x.v.smk||""):x.v.cig,x.v.stp==null?"":x.v.stp,x.v.rnk==null?"":x.v.rnk,x.v.weight==null?"":x.v.weight])]}]};bindEx()}
+  {name:"每日項目",rows:[hd(["日期","飲酒","行動","吸煙","步數","步數排名","體重"]),...days.filter(({x})=>Object.keys(x.v).length).map(({d,x})=>[d,x.v.drk||"",x.v.act==null?"":x.v.act,x.v.cig==null?(x.v.smk||""):x.v.cig,x.v.stp==null?"":x.v.stp,x.v.rnk==null?"":x.v.rnk,x.v.weight==null?"":x.v.weight])]}]};bindEx("#sro")}
 /* ---------- Dropbox (OAuth PKCE, App Folder) ---------- */
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const DBX={st:{},redirect:()=>location.origin+location.pathname,
@@ -385,9 +395,17 @@ async function saveFile(name,text){const f=new File([text],name,{type:"applicati
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function imp(t){const s=$("#bs");let o;try{o=JSON.parse(t)}catch(e){s.textContent="檔案格式不正確";return}
- const lb=cfg.lb;if(o.cfg){cfg=o.cfg;cfg.lb=lb;await scfg()}const ks=Object.keys(o.months||{});let n=0;
- for(const k of ks){let m=o.months[k];if(idx.includes(k)){const ex=M[k]||await ld(k)||{days:{}};m.days=Object.assign({},ex.days,m.days)}m._ts=Date.now();M[k]=m;if(!idx.includes(k))idx.push(k);await sv(k,m);n++;if(n%10===0)s.textContent="匯入中… "+n+" / "+ks.length}
- await sv("idx",{list:idx});s.textContent="已匯入 "+n+" 個月份 ✓";sched(1000)}
+ const lb=cfg.lb;
+ if(o.cfg){const c=o.cfg,un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];for(const k of Object.keys(c))if(cfg[k]===undefined)cfg[k]=c[k];
+  cfg.cur=un(cfg.cur,c.cur);cfg.pay=un(cfg.pay,c.pay);(c.items||[]).forEach(i=>{if(!cfg.items.some(x=>x.id===i.id))cfg.items.push(i)});
+  (c.cats||[]).forEach(g=>{const m=cfg.cats.find(x=>x.n===g.n);if(!m)cfg.cats.push(g);else if(g.s)m.s=un(m.s,g.s)});cfg.lb=lb;await scfg()}
+ const ks=Object.keys(o.months||{});let n=0,diff=[];
+ for(const k of ks){let m=o.months[k];if(idx.includes(k)){const ex=M[k]||await ld(k)||{days:{}};
+   for(const d of Object.keys(m.days||{})){const x=ex.days&&ex.days[d];if(x&&((x.e&&x.e.length)||Object.keys(x.v||{}).length)&&JSON.stringify(x)!==JSON.stringify(m.days[d]))diff.push(d)}
+   m.days=Object.assign({},ex.days,m.days);
+   if(ex.inc&&ex.inc.length){const ii=ex.inc.slice();(m.inc||[]).forEach(i=>{if(!ii.some(y=>y.c===i.c))ii.push(i)});m.inc=ii}}
+  m._ts=Date.now();M[k]=m;if(!idx.includes(k))idx.push(k);await sv(k,m);n++;if(n%10===0)s.textContent="匯入中… "+n+" / "+ks.length}
+ await sv("idx",{list:idx});s.textContent="已匯入 "+n+" 個月份 ✓"+(diff.length?"。其中 "+diff.length+" 天原有內容和檔案不同,已用檔案內容取代:"+diff.slice(0,12).join("、")+(diff.length>12?" 等":""):"");sched(1000)}
 function rBa(){const c=!!DBX.st.rt,lb=cfg.lb||"從未備份";
  $("#ba").innerHTML=`<div class="cd"><h2>Dropbox 同步</h2><p class="mu" id="dx">${c?"已連接。最後同步:"+esc(DBX.st.last||"尚未同步"):"尚未連接"}</p>
  ${c?`<button class="btn" id="sy">立即同步</button> <button class="btn g" id="dc">中斷連接</button>`:`<label>Dropbox App Key</label><input id="ak" value="${esc(DBX.st.key||"")}" autocapitalize="off" autocorrect="off"><p class="mu">要在 Dropbox 應用的 Redirect URIs 加入這個網址:<br><code>${esc(DBX.redirect())}</code></p><button class="btn" id="cn">連接 Dropbox</button>`}</div>
@@ -407,7 +425,7 @@ window.addEventListener("online",()=>sched(1000));
 (async()=>{try{await DBX.load();const q=new URLSearchParams(location.search);
  if(q.get("code")){try{await DBX.finish(q.get("code"))}catch(e){msg("⚠ Dropbox 連接失敗:"+e.message)}history.replaceState(null,"",location.pathname)}
  else if(q.get("error")){msg("Dropbox 連接已取消");history.replaceState(null,"",location.pathname)}
- cfg=await ld("cfg")||JSON.parse(JSON.stringify(DEF));if(!cfg.cats)cfg.cats=JSON.parse(JSON.stringify(DEFCATS));if(!cfg.trk)cfg.trk=DEFTRK.slice();if(!cfg.rent)cfg.rent=DEFRENT.slice();const i=await ld("idx");idx=i&&i.list||[];FQ=await ld("freq")||{};
+ cfg=await ld("cfg")||JSON.parse(JSON.stringify(DEF));if(!cfg.cats)cfg.cats=JSON.parse(JSON.stringify(DEFCATS));if(!cfg.fix)cfg.fix=DEFFIX.slice();if(!cfg.trk)cfg.trk=DEFTRK.slice();if(!cfg.rent)cfg.rent=DEFRENT.slice();const i=await ld("idx");idx=i&&i.list||[];FQ=await ld("freq")||{};
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
  if(!$("#st").textContent.startsWith("⚠"))msg(DBX.st.rt?"已連接 Dropbox":"資料存在這部手機(尚未連接 Dropbox)");
