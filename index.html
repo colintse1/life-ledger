@@ -365,6 +365,7 @@ async function doReport(){const P=period(),o=$("#sro");o.innerHTML='<div class="
   {name:"每日項目",rows:[hd(["日期","飲酒","行動","吸煙","步數","步數排名","體重"]),...days.filter(({x})=>Object.keys(x.v).length).map(({d,x})=>[d,x.v.drk||"",x.v.act==null?"":x.v.act,x.v.cig==null?(x.v.smk||""):x.v.cig,x.v.stp==null?"":x.v.stp,x.v.rnk==null?"":x.v.rnk,x.v.weight==null?"":x.v.weight])]}]};bindEx("#sro")}
 /* ---------- 交通費 ---------- */
 const TPSTN={"新井薬師前":"Araiyakushi-mae","恵比寿":"Ebisu","浜松町":"Hamamatsuchou","原宿":"Harajuku","池袋":"Ikebukuro","目黒":"Meguro","中井":"Nakai","野方":"Nogata","西武馬場":"Seibubaba","西武新宿":"Seibushinjuku","渋谷":"Shibuya","新橋":"Shimbashi","下落合":"Shimo-ochiai","品川":"Shinagawa","新宿":"Shinjuku","新大久保":"Shinokubo","高田馬場":"Takadanobaba","田町":"Tamachi","代々木":"Yoyogi","上石神井":"Kamishakujii","上井草":"Kamiigusa","井荻":"Iogi","下井草":"Shimoigusa","鷺ノ宮":"Saginomiya","都立家政":"Toritsu-kasei","沼袋":"Numabukuro","目白":"Mejiro","大塚":"Otsuka","五反田":"Gotanda","大崎":"Osaki","高輪":"Takanawa Gateway"},TPFARE={"S":{"st":["上石神井","上井草","井荻","下井草","鷺ノ宮","都立家政","野方","沼袋","新井薬師前","中井","下落合","高田馬場","西武新宿"],"f":{"上石神井|上井草":169,"上石神井|井荻":169,"上石神井|下井草":169,"上石神井|鷺ノ宮":207,"上石神井|都立家政":207,"上石神井|野方":207,"上石神井|沼袋":207,"上石神井|新井薬師前":207,"上石神井|中井":245,"上石神井|下落合":245,"上石神井|高田馬場":245,"上石神井|西武新宿":284,"上井草|井荻":169,"上井草|下井草":169,"上井草|鷺ノ宮":169,"上井草|都立家政":169,"上井草|野方":207,"上井草|沼袋":207,"上井草|新井薬師前":207,"上井草|中井":207,"上井草|下落合":245,"上井草|高田馬場":245,"上井草|西武新宿":245,"井荻|下井草":169,"井荻|鷺ノ宮":169,"井荻|都立家政":169,"井荻|野方":169,"井荻|沼袋":207,"井荻|新井薬師前":207,"井荻|中井":207,"井荻|下落合":207,"井荻|高田馬場":245,"井荻|西武新宿":245,"下井草|鷺ノ宮":169,"下井草|都立家政":169,"下井草|野方":169,"下井草|沼袋":169,"下井草|新井薬師前":207,"下井草|中井":207,"下井草|下落合":207,"下井草|高田馬場":207,"下井草|西武新宿":245,"鷺ノ宮|都立家政":169,"鷺ノ宮|野方":169,"鷺ノ宮|沼袋":169,"鷺ノ宮|新井薬師前":169,"鷺ノ宮|中井":207,"鷺ノ宮|下落合":207,"鷺ノ宮|高田馬場":207,"鷺ノ宮|西武新宿":245,"都立家政|野方":169,"都立家政|沼袋":169,"都立家政|新井薬師前":169,"都立家政|中井":207,"都立家政|下落合":207,"都立家政|高田馬場":207,"都立家政|西武新宿":207,"野方|沼袋":169,"野方|新井薬師前":169,"野方|中井":169,"野方|下落合":169,"野方|高田馬場":207,"野方|西武新宿":207,"沼袋|新井薬師前":169,"沼袋|中井":169,"沼袋|下落合":169,"沼袋|高田馬場":207,"沼袋|西武新宿":207,"新井薬師前|中井":169,"新井薬師前|下落合":169,"新井薬師前|高田馬場":169,"新井薬師前|西武新宿":207,"中井|下落合":169,"中井|高田馬場":169,"中井|西武新宿":169,"下落合|高田馬場":169,"下落合|西武新宿":169,"高田馬場|西武新宿":169}},"Y":{"st":["大塚","池袋","目白","高田馬場","新大久保","新宿","代々木","原宿","渋谷","恵比寿","目黒","五反田","大崎","品川","高輪","田町","浜松町","新橋"],"f":{"大塚|池袋":155,"大塚|目白":155,"大塚|高田馬場":199,"大塚|新大久保":199,"大塚|新宿":209,"大塚|代々木":209,"大塚|原宿":209,"大塚|渋谷":209,"大塚|恵比寿":253,"大塚|目黒":253,"大塚|五反田":253,"大塚|大崎":341,"大塚|品川":341,"大塚|高輪":341,"大塚|田町":341,"大塚|浜松町":253,"大塚|新橋":253,"池袋|目白":155,"池袋|高田馬場":155,"池袋|新大久保":199,"池袋|新宿":199,"池袋|代々木":199,"池袋|原宿":209,"池袋|渋谷":209,"池袋|恵比寿":209,"池袋|目黒":253,"池袋|五反田":253,"池袋|大崎":253,"池袋|品川":341,"池袋|高輪":341,"池袋|田町":341,"池袋|浜松町":341,"池袋|新橋":253,"目白|高田馬場":155,"目白|新大久保":155,"目白|新宿":199,"目白|代々木":199,"目白|原宿":199,"目白|渋谷":209,"目白|恵比寿":209,"目白|目黒":253,"目白|五反田":253,"目白|大崎":253,"目白|品川":253,"目白|高輪":341,"目白|田町":341,"目白|浜松町":341,"目白|新橋":341,"高田馬場|新大久保":155,"高田馬場|新宿":155,"高田馬場|代々木":199,"高田馬場|原宿":199,"高田馬場|渋谷":209,"高田馬場|恵比寿":209,"高田馬場|目黒":209,"高田馬場|五反田":253,"高田馬場|大崎":253,"高田馬場|品川":253,"高田馬場|高輪":253,"高田馬場|田町":253,"高田馬場|浜松町":253,"高田馬場|新橋":253,"新大久保|新宿":155,"新大久保|代々木":155,"新大久保|原宿":199,"新大久保|渋谷":199,"新大久保|恵比寿":209,"新大久保|目黒":209,"新大久保|五反田":209,"新大久保|大崎":209,"新大久保|品川":253,"新大久保|高輪":253,"新大久保|田町":253,"新大久保|浜松町":253,"新大久保|新橋":253,"新宿|代々木":155,"新宿|原宿":155,"新宿|渋谷":199,"新宿|恵比寿":199,"新宿|目黒":209,"新宿|五反田":209,"新宿|大崎":209,"新宿|品川":253,"新宿|高輪":253,"新宿|田町":253,"新宿|浜松町":253,"新宿|新橋":253,"代々木|原宿":155,"代々木|渋谷":155,"代々木|恵比寿":199,"代々木|目黒":199,"代々木|五反田":209,"代々木|大崎":209,"代々木|品川":209,"代々木|高輪":253,"代々木|田町":253,"代々木|浜松町":253,"代々木|新橋":253,"原宿|渋谷":155,"原宿|恵比寿":155,"原宿|目黒":199,"原宿|五反田":199,"原宿|大崎":209,"原宿|品川":209,"原宿|高輪":209,"原宿|田町":253,"原宿|浜松町":253,"原宿|新橋":253,"渋谷|恵比寿":155,"渋谷|目黒":199,"渋谷|五反田":199,"渋谷|大崎":199,"渋谷|品川":209,"渋谷|高輪":209,"渋谷|田町":209,"渋谷|浜松町":253,"渋谷|新橋":253,"恵比寿|目黒":155,"恵比寿|五反田":155,"恵比寿|大崎":199,"恵比寿|品川":199,"恵比寿|高輪":209,"恵比寿|田町":209,"恵比寿|浜松町":209,"恵比寿|新橋":253,"目黒|五反田":155,"目黒|大崎":155,"目黒|品川":199,"目黒|高輪":199,"目黒|田町":209,"目黒|浜松町":209,"目黒|新橋":209,"五反田|大崎":155,"五反田|品川":155,"五反田|高輪":199,"五反田|田町":199,"五反田|浜松町":209,"五反田|新橋":209,"大崎|品川":155,"大崎|高輪":155,"大崎|田町":199,"大崎|浜松町":199,"大崎|新橋":209,"品川|高輪":155,"品川|田町":155,"品川|浜松町":199,"品川|新橋":199,"高輪|田町":155,"高輪|浜松町":155,"高輪|新橋":199,"田町|浜松町":155,"田町|新橋":155,"浜松町|新橋":155}}},TPPT=[];
+const TPPM=["Suicaカード","Pasmoカード","現金","その他"];
 const TPU={o:"往返公司 Office Travel",p:"私人 Personal Travel",b:"出差 Business travel",c:"商務會議 Customer visit"},TPUS={o:"公司往返",p:"私人",b:"出差",c:"商務會議"};
 let tpM=TODAY.slice(0,7),tpD=TODAY,tpE=null,tpPE=null,tpPre=null,tpAT=false,tpET=false,tpCh=[];
 const tpc=()=>{const t=cfg.tr||(cfg.tr={});t.stn=t.stn||{};t.lf=t.lf||{};t.pt=t.pt||[];t.nm=t.nm||[];t.fo=t.fo||{};return t};
@@ -398,11 +399,11 @@ async function tpSave(again){
  const d=$("#tpd").value,f=$("#tpf").value.trim(),t=$("#tpt").value.trim(),a=parseFloat($("#tpa").value),pc=$("#tpp").value==="m",u=$("#tpu").value,n=$("#tpn").value.trim();
  if(!/^\d{4}-\d\d-\d\d$/.test(d)||!f||!t||!(a>=0)){msg("⚠ 請填寫日期、起站、終站和金額");return}
  const c=tpc();document.querySelectorAll("#tpen input").forEach(e=>{if(e.value.trim())c.stn[e.dataset.j]=e.value.trim()});
- const o={f,t,a:Math.round(a),u};if(pc)o.pc=1;if(/[bc]/.test(u)&&n){o.n=n;if(!c.nm.includes(n))c.nm.push(n)}
- if(!pc)c.lf[f+"→"+t]=o.a;await scfg();
+ const o={f,t,a:Math.round(a),u};if(pc)o.pc=1;else{o.m=$("#tpp").value;c.lm=o.m}if(/[bc]/.test(u)&&n){o.n=n;if(!c.nm.includes(n))c.nm.push(n)}
+ if(tpCv>0&&!pc)o.cv=Math.round(tpCv);if(!pc&&!o.cv)c.lf[f+"→"+t]=o.a;await scfg();
  if(tpE&&tpE.d!==d){const od=await gd(tpE.d);od.tr.splice(tpE.i,1);await sm(tpE.d)}
  const day=await gd(d);day.tr=day.tr||[];if(tpE&&tpE.d===d)day.tr[tpE.i]=o;else day.tr.push(o);await sm(d);
- tpE=null;tpD=d;tpM=d.slice(0,7);tpAT=false;
+ tpE=null;tpD=d;tpM=d.slice(0,7);tpAT=false;tpCv=0;tpFull=0;
  tpPre=again?{d,f:t,t:f,pc,u,n:o.n||""}:{d,pc,u,n:o.n||""};
  msg("已加入 ✓");await rTp()}
 async function tpDel(d,i){if(!confirm("刪除這一程?"))return;const x=await gd(d);x.tr.splice(i,1);await sm(d);await rTp()}
@@ -419,14 +420,14 @@ async function tpPDel(s,id){if(!confirm("刪除這張定期券記錄?"))return;c
 async function rTp(){
  const[y,mm]=tpM.split("-").map(Number),pm=new Date(y,mm-2,1),pk=pm.getFullYear()+"-"+pad(pm.getMonth()+1);
  const mo=await gm(tpM+"-01"),po=await gm(pk+"-01"),sm0=tpSum(mo),ms=tpM+"-01",me=tpM+"-"+pad(DIM(y,mm));
- const ps=[...(po.tp||[]),...(mo.tp||[])].filter(p=>p.e>=ms&&p.s<=me).sort((a,b)=>a.s<b.s?-1:1);
+ const ps=[...(po.tp||[]),...(mo.tp||[])].filter(p=>p.e>=ms&&p.s<=me).sort((a,b)=>a.s<b.s?-1:1);tpPS=ps;
  const cnt={};[po,mo].forEach(m=>Object.keys(m.days).forEach(d=>(m.days[d].tr||[]).forEach(x=>{const k=[x.f,x.t,x.pc?1:0,x.u].join("|");cnt[k]=(cnt[k]||0)+1})));
  tpCh=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k])=>k.split("|"));
  const sum=(pc)=>"opbc".split("").map(u=>sm0[(pc?"m":"a")+u]||0),A=sum(0),B=sum(1);
  const rows="opbc".split("").map((u,i)=>`<tr><td>${esc(TPU[u])}</td><td>${tpY(A[i])}</td><td>${tpY(B[i])}</td><td>${tpY(A[i]+B[i])}</td></tr>`).join("");
  const sa=A.reduce((a,b)=>a+b,0),sb=B.reduce((a,b)=>a+b,0);
  const ds=Object.keys(mo.days).filter(d=>(mo.days[d].tr||[]).length).sort().reverse();
- const tl=ds.map(d=>`<div class="mu" style="margin-top:8px"><b>${d}</b></div>`+mo.days[d].tr.map((x,i)=>`<div class="it"><span>${esc(x.f)}→${esc(x.t)}<br><span class="mu">${x.pc?"定期券":"實際"}・${esc(TPUS[x.u])}${x.n?"・"+esc(x.n):""}</span></span><span>${tpY(x.a)}<br><button class="x" data-te="${d}|${i}">編輯</button><button class="x" data-td="${d}|${i}">✕</button></span></div>`).join("")).join("")||'<div class="mu">這個月沒有交通費記錄</div>';
+ const tl=ds.map(d=>`<div class="mu" style="margin-top:8px"><b>${d}</b></div>`+mo.days[d].tr.map((x,i)=>`<div class="it"><span>${esc(x.f)}→${esc(x.t)}<br><span class="mu">${x.pc?"定期券":(x.m||"實際")}${x.cv?"(估算,定期券省 ¥"+x.cv+")":""}・${esc(TPUS[x.u])}${x.n?"・"+esc(x.n):""}</span></span><span>${tpY(x.a)}<br><button class="x" data-te="${d}|${i}">編輯</button><button class="x" data-td="${d}|${i}">✕</button></span></div>`).join("")).join("")||'<div class="mu">這個月沒有交通費記錄</div>';
  const tpl=tpTpl(),stl=[...new Set([...Object.keys(TPSTN),...Object.keys(tpc().stn)])];
  $("#tp").innerHTML=`<div class="cd"><h2>月份</h2><input type="month" id="tpm" value="${tpM}"></div>
  <div class="cd"><h2>${tpE?"修改這一程":"新增一程"}</h2>${tpCh.length&&!tpE?`<div>${tpCh.map((c,i)=>`<button class="btn g" style="margin:3px 3px 0 0;padding:6px 10px;font-size:14px" data-tc="${i}">${esc(c[0])}→${esc(c[1])} ${c[2]==="1"?"定":"實"}・${esc(TPUS[c[3]])}</button>`).join("")}</div>`:""}
@@ -434,12 +435,14 @@ async function rTp(){
  <div class="r"><div><label>起站</label><input id="tpf" list="tpsl" autocomplete="off"></div><div><label>終站</label><input id="tpt" list="tpsl" autocomplete="off"></div></div>
  <datalist id="tpsl">${stl.map(s=>`<option value="${esc(s)}">`).join("")}</datalist><datalist id="tpnl">${tpc().nm.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
  <button class="btn g" id="tpsw">⇄ 對調起終站</button><div id="tpen"></div>
- <div class="r"><div><label>付款</label><select id="tpp"><option value="a">實際支付(現金/IC卡扣款)</option><option value="m">定期券涵蓋</option></select></div><div><label>金額 (JPY)</label><input id="tpa" type="number" inputmode="numeric"></div></div>
- <p class="mu" id="tph" style="min-height:1.4em"></p>
+ <div class="r"><div><label>付款</label><select id="tpp"><option value="m">定期券涵蓋</option>${TPPM.map(x=>`<option value="${x}">${x}</option>`).join("")}</select></div><div><label>金額 (JPY)</label><input id="tpa" type="number" inputmode="numeric"></div></div>
+ <p class="mu" id="tph" style="min-height:1.4em"></p><div id="tpsp"></div>
  <label>用處</label><select id="tpu">${Object.keys(TPU).map(u=>`<option value="${u}">${esc(TPU[u])}</option>`).join("")}</select>
  <div id="tpnw"><label>會議/出差名稱(報銷用)</label><input id="tpn" list="tpnl" autocomplete="off"></div>
  <button class="btn" id="tps">${tpE?"更新":"加入"}</button> ${tpE?`<button class="btn g" id="tpx">取消編輯</button>`:`<button class="btn g" id="tpr">加入並預填回程</button>`}</div>
  <div class="cd"><h2>本月交通費(${tpM})</h2><table class="rk"><tr><td></td><td>實際支出</td><td>定期券涵蓋</td><td>合計</td></tr>${rows}<tr><td><b>合計</b></td><td><b>${tpY(sa)}</b></td><td><b>${tpY(sb)}</b></td><td><b>${tpY(sa+sb)}</b></td></tr></table><p class="mu">「定期券涵蓋」是這些行程按車費計算的價值(不是實際支付)。這些記錄獨立於每日支出,不會計入支出總額。</p></div>
+ <div class="cd" id="tpan"></div>
+ <div class="cd" id="tprp"></div>
  <div class="cd"><h2>定期券(涵蓋本月的)</h2>${ps.map(p=>`<div class="it"><span><b>${esc(p.s)} → ${esc(p.e)}</b><br><span class="mu">${esc(p.n)}<br>${esc(tpSecTxt(p.sec).replace(/\n/g," / "))}</span></span><span>${tpY(p.p)}<br><button class="x" data-pe="${p.s}|${esc(p.id)}">編輯</button><button class="x" data-pd="${p.s}|${esc(p.id)}">✕</button></span></div>`).join("")||'<div class="mu">本月沒有定期券記錄</div>'}
  <h2 style="margin-top:14px">${tpPE?"修改定期券":"新增定期券"}</h2>
  <label>選擇</label><select id="pt0">${tpl.map((t,i)=>`<option value="${i}">${esc(t.n)} ¥${t.p.toLocaleString()}</option>`).join("")}<option value="-1">自由輸入(新的路線/價錢)</option></select>
@@ -455,20 +458,20 @@ async function rTp(){
  const P=tpPre||{};tpPre=null;
  $("#tpd").value=P.d||(tpM===TODAY.slice(0,7)?TODAY:tpM+"-01");if(!P.d&&tpM!==TODAY.slice(0,7))tpD=$("#tpd").value;
  if(!P.d&&tpM===TODAY.slice(0,7))$("#tpd").value=tpD.slice(0,7)===tpM?tpD:TODAY;
- $("#tpf").value=P.f||"";$("#tpt").value=P.t||"";$("#tpp").value=P.pc?"m":"a";$("#tpu").value=P.u||"o";$("#tpn").value=P.n||"";
- tpAT=P.a!=null;if(tpAT){$("#tpa").value=P.a;$("#tph").textContent=""}else tpAuto();
- tpEn();tpNameVis();
+ $("#tpf").value=P.f||"";$("#tpt").value=P.t||"";$("#tpp").value=P.pc?"m":(P.m||tpc().lm||TPPM[0]);$("#tpu").value=P.u||"o";$("#tpn").value=P.n||"";
+ tpCv=P.cv||0;tpFull=P.cv?P.a+P.cv:0;tpAT=P.a!=null;if(tpAT){$("#tpa").value=P.a;$("#tph").textContent=P.cv?"金額為估算,可手動修改":""}else tpAuto();
+ tpEn();tpNameVis();tpSpl();
  const dn=()=>{if(!$("#tpn").value&&/[bc]/.test($("#tpu").value)){const l=((mo.days[$("#tpd").value]||{}).tr||[]).filter(x=>x.n).pop();if(l)$("#tpn").value=l.n}};dn();
  $("#tpm").onchange=e=>{if(e.target.value){tpM=e.target.value;tpE=null;tpPE=null;rTp()}};
- $("#tpf").onchange=$("#tpt").onchange=()=>{tpEn();tpAuto()};
- $("#tpp").onchange=()=>{tpAT=false;tpAuto()};$("#tpa").oninput=()=>{tpAT=true;$("#tph").textContent=""};
- $("#tpu").onchange=()=>{tpNameVis();dn()};$("#tpd").onchange=dn;
+ $("#tpf").onchange=$("#tpt").onchange=()=>{tpCv=0;tpFull=0;tpEn();tpAuto();tpSpl()};
+ $("#tpp").onchange=()=>{tpAT=false;tpCv=0;tpFull=0;tpAuto();tpSpl()};$("#tpa").oninput=()=>{tpAT=true;$("#tph").textContent="";if(tpFull)tpCv=Math.max(0,tpFull-(parseFloat($("#tpa").value)||0))};
+ $("#tpu").onchange=()=>{tpNameVis();dn()};$("#tpd").onchange=()=>{dn();tpSpl()};
  $("#tpsw").onclick=()=>{const a=$("#tpf").value;$("#tpf").value=$("#tpt").value;$("#tpt").value=a;tpAT=false;tpEn();tpAuto()};
  $("#tps").onclick=()=>tpSave(false);if($("#tpr"))$("#tpr").onclick=()=>tpSave(true);
  if($("#tpx"))$("#tpx").onclick=()=>{tpE=null;rTp()};
  document.querySelectorAll("[data-tc]").forEach(b=>b.onclick=()=>{const c=tpCh[+b.dataset.tc];tpPre={d:$("#tpd").value,f:c[0],t:c[1],pc:c[2]==="1",u:c[3]};tpAT=false;rTp()});
  document.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{const[d,i]=b.dataset.td.split("|");tpDel(d,+i)});
- document.querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>{const[d,i]=b.dataset.te.split("|"),x=mo.days[d].tr[+i];tpE={d,i:+i};tpPre={d,f:x.f,t:x.t,pc:!!x.pc,u:x.u,n:x.n||"",a:x.a};rTp();scrollTo(0,0)});
+ document.querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>{const[d,i]=b.dataset.te.split("|"),x=mo.days[d].tr[+i];tpE={d,i:+i};tpPre={d,f:x.f,t:x.t,pc:!!x.pc,m:x.m,u:x.u,n:x.n||"",a:x.a,cv:x.cv||0};rTp();scrollTo(0,0)});
  const fillP=()=>{const v=+$("#pt0").value,t=tpl[v];if(t){$("#ptn").value=t.n;$("#ptp").value=t.p;$("#ptc").value=tpSecTxt(t.sec)}else{$("#ptn").value="";$("#ptp").value="";$("#ptc").value=""}};
  const PE=tpPE?[...(po.tp||[]),...(mo.tp||[])].find(p=>p.id===tpPE.id):null;
  if(PE){$("#pt0").value="-1";$("#ptn").value=PE.n;$("#ptp").value=PE.p;$("#ptc").value=tpSecTxt(PE.sec);$("#pts0").value=PE.s;$("#pte").value=PE.e;tpET=true}
@@ -478,7 +481,7 @@ async function rTp(){
  $("#pta").onclick=tpPSave;if($("#ptx"))$("#ptx").onclick=()=>{tpPE=null;rTp()};
  document.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{const[s,id]=b.dataset.pd.split("|");tpPDel(s,id)});
  document.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>{const[s,id]=b.dataset.pe.split("|");tpPE={s,id};rTp();scrollTo(0,0)});
- tpFD()}
+ tpPS=ps;tpFD();tpAn()}
 
 let tpFL="S";
 const tpPK=(L,a,b)=>L==="S"?tpFk(a==="高田馬場"?"西武馬場":a,b==="高田馬場"?"西武馬場":b):tpFk(a,b);
@@ -509,6 +512,62 @@ function tpFD(){const c=tpc(),fo=c.fo,L=tpFL,el=$("#tpfd");
  document.querySelectorAll("[data-fd]").forEach(b=>b.onclick=async()=>{delete fo[b.dataset.fd];await scfg();tpFD()});
  document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.ps,v=parseFloat(document.querySelector('[data-pp="'+i+'"]').value);if(!(v>=0))return;c.pt[i].p=Math.round(v);await scfg();tpFD();msg("定期券價錢已更新 ✓")});
  document.querySelectorAll("[data-px]").forEach(b=>b.onclick=async()=>{if(!confirm("刪除這個定期券選項?(已記錄的定期券不受影響)"))return;c.pt.splice(+b.dataset.px,1);await scfg();rTp()})}
+
+/* --- 跨區間(定期券只涵蓋一部分)的估算 --- */
+let tpCv=0,tpFull=0,tpPS=[];
+const tpPos=(L,x)=>TPFARE[L].st.indexOf(L==="S"&&x==="西武馬場"?"高田馬場":x);
+const tpEfL=(L,x,y)=>{const o=tpc().fo,k=tpPK(L,x,y);if(o[k]!=null)return o[k];const T=TPFARE[L].f,v=T[x+"|"+y];return v!=null?v:T[y+"|"+x]};
+function tpSplit(f,t,date){const L=tpLine(f,t);if(!L)return null;const st=TPFARE[L].st,i1=tpPos(L,f),i2=tpPos(L,t);if(i1<0||i2<0||i1===i2)return null;
+ const a=Math.min(i1,i2),b=Math.max(i1,i2),full=tpFare(f,t);if(full==null)return null;
+ for(const p of tpPS){if(p.s>date||p.e<date)continue;for(const sc of p.sec||[]){const sl=/西武/.test(sc.l)?"S":/山手/.test(sc.l)?"Y":"";if(sl!==L)continue;
+  const p1=tpPos(L,sc.f),p2=tpPos(L,sc.t);if(p1<0||p2<0)continue;const lo=Math.min(p1,p2),hi=Math.max(p1,p2),c1=Math.max(a,lo),c2=Math.min(b,hi);if(c1>=c2)continue;
+  const sg=[];if(a<c1)sg.push([a,c1]);if(c2<b)sg.push([c2,b]);const fr=sg.map(([x,y])=>tpEfL(L,st[x],st[y]));if(fr.some(v=>v==null))return null;
+  return{full,cov:[st[c1],st[c2]],segs:sg.map(([x,y],k)=>[st[x],st[y],fr[k]]),sum:Math.min(full,fr.reduce((u,v)=>u+v,0)),raw:fr.reduce((u,v)=>u+v,0),all:!sg.length,pass:p.n}}}
+ return null}
+function tpSpl(){const el=$("#tpsp");if(!el)return;const f=$("#tpf").value.trim(),t=$("#tpt").value.trim(),d=$("#tpd").value;el.innerHTML="";
+ if($("#tpp").value==="m"||!f||!t)return;const r=tpSplit(f,t,d);if(!r)return;
+ if(r.all){el.innerHTML=`<div class="mu" style="border:1px solid var(--bd);border-radius:9px;padding:8px;margin-top:6px">這一程完全在定期券「${esc(r.pass)}」涵蓋範圍內(${esc(r.cov[0])}–${esc(r.cov[1])})。<br><button class="btn g" id="tpsa" style="margin-top:6px">改為「定期券涵蓋」</button></div>`;
+  $("#tpsa").onclick=()=>{$("#tpp").value="m";tpAT=false;tpCv=0;tpFull=0;tpAuto();tpSpl()};return}
+ el.innerHTML=`<div class="mu" style="border:1px solid var(--bd);border-radius:9px;padding:8px;margin-top:6px">定期券「${esc(r.pass)}」涵蓋 ${esc(r.cov[0])}–${esc(r.cov[1])}。<br>未涵蓋:${r.segs.map(x=>esc(x[0])+"–"+esc(x[1])+" ¥"+x[2]).join(" + ")} ${r.raw>r.full?"(合計 ¥"+r.raw+",超過全程車費,以全程計)":""} = <b>¥${r.sum}</b>(估算)。全程 ¥${r.full},定期券省 ¥${r.full-r.sum}。<br>實際扣款可能不同(我沒有核實 JR/IC 卡的實際計算方式),請以你的實際扣款為準。<br><button class="btn g" id="tpsa" style="margin-top:6px">採用估算 ¥${r.sum}</button></div>`;
+ $("#tpsa").onclick=()=>{$("#tpa").value=r.sum;tpAT=true;tpFull=r.full;tpCv=r.full-r.sum;$("#tph").textContent="金額為估算(未涵蓋路段車費合計),可手動修改";}}
+/* --- 統計 --- */
+async function tpRange(s,e){const A={},P={},C={},list=[];let last="",first="",y=+s.slice(0,4),m=+s.slice(5,7);const ey=+e.slice(0,4),em=+e.slice(5,7);
+ while(y<ey||(y===ey&&m<=em)){const mo=await gm(y+"-"+pad(m)+"-01");for(const d of Object.keys(mo.days).sort()){if(d<s||d>e)continue;
+  (mo.days[d].tr||[]).forEach(x=>{if(d>last)last=d;if(!first||d<first)first=d;if(x.pc)P[x.u]=(P[x.u]||0)+x.a;else{A[x.u]=(A[x.u]||0)+x.a;if(x.cv)C[x.u]=(C[x.u]||0)+x.cv}list.push(Object.assign({d},x))})}
+  m++;if(m>12){m=1;y++}}
+ return{A,P,C,last,first,list}}
+const tpV=(R,us)=>us.split("").reduce((a,u)=>a+(R.P[u]||0)+(R.C[u]||0),0);
+const tpSv=n=>n>=0?`<b style="color:var(--ac)">省了 ${tpY(n)}</b>`:`<b style="color:var(--bad)">多花了 ${tpY(-n)}</b>`;
+function tpSvBox(R,price,e){return`<table class="rk"><tr><td>涵蓋行程的車費價值</td><td></td></tr>`+
+ "opbc".split("").map(u=>`<tr><td>${esc(TPUS[u])}</td><td>${tpY((R.P[u]||0)+(R.C[u]||0))}</td></tr>`).join("")+
+ `<tr><td>定期券價錢</td><td>${tpY(price)}</td></tr><tr><td>公司往返+商務會議+出差(不含私人)</td><td>${tpSv(tpV(R,"obc")-price)}</td></tr><tr><td>全部用途(含私人)</td><td>${tpSv(tpV(R,"opbc")-price)}</td></tr></table>`}
+async function tpAn(){const el=$("#tpan");if(!el)return;const[y,mm]=tpM.split("-").map(Number),ms=tpM+"-01",me=tpM+"-"+pad(DIM(y,mm)),mo=await gm(ms);
+ const ov=Math.max(0,0);let best=null,bd=-1;for(const p of tpPS){const a=p.s>ms?p.s:ms,b=p.e<me?p.e:me;if(b<a)continue;const dd=(new Date(b)-new Date(a))/864e5+1;if(dd>bd){bd=dd;best=p}}
+ const auto=best?best.p:0,price=mo.tpo!=null?mo.tpo:auto,R=await tpRange(ms,me);
+ let h=`<h2>省錢分析</h2><p class="mu">「涵蓋行程的車費價值」= 定期券涵蓋的行程按車費計算的金額(包括跨區間行程中定期券涵蓋的估算部分)。省 = 價值 − 定期券價錢。</p><h2 style="font-size:15px">日曆月 ${tpM}(假設從 1 日起買)</h2>
+ <label>定期券價錢(預設:當月使用日數最多的那張${best?":"+esc(best.n)+" ¥"+best.p.toLocaleString():",本月沒有定期券記錄"})</label><div class="r"><input id="tpo" type="number" inputmode="numeric" value="${price}"><div><button class="btn" id="tpos" style="margin-top:0">儲存</button> <button class="btn g" id="tpor" style="margin-top:0">預設</button></div></div>`+tpSvBox(R,price);
+ for(const p of tpPS.filter(p=>p.e>=ms&&p.s<=me)){const Q=await tpRange(p.s,p.e);
+  h+=`<h2 style="font-size:15px;margin-top:16px">實際有效期 ${esc(p.s)} → ${esc(p.e)}(¥${p.p.toLocaleString()})</h2>`+(Q.last&&Q.last<p.e?`<p class="mu">⚠ 有效期內最後一筆記錄是 ${Q.last},之後沒有記錄,數字可能未完整。</p>`:"")+(Q.last?"":`<p class="mu">⚠ 有效期內沒有記錄。</p>`)+(Q.first&&Q.first>p.s?`<p class="mu">⚠ 有效期內最早一筆記錄是 ${Q.first},之前沒有記錄,數字可能未完整。</p>`:"")+
+  `<table class="rk"><tr><td></td><td>實際支出</td><td>定期券涵蓋價值</td><td>合計</td></tr>`+"opbc".split("").map(u=>{const a=Q.A[u]||0,v=(Q.P[u]||0)+(Q.C[u]||0);return`<tr><td>${esc(TPUS[u])}</td><td>${tpY(a)}</td><td>${tpY(v)}</td><td>${tpY(a+(Q.P[u]||0))}</td></tr>`}).join("")+`</table><p class="mu">合計 = 實際支出 + 定期券直接涵蓋的行程車費(不含跨區間行程中定期券涵蓋的估算部分)。</p>`+tpSvBox(Q,p.p,p.e)}
+ const pm={};R.list.filter(x=>!x.pc).forEach(x=>{const k=x.m||"(未記錄方式)";pm[k]=(pm[k]||0)+x.a});
+ h+=`<h2 style="font-size:15px;margin-top:16px">本月實際支出按付款方式</h2><table class="rk">${Object.entries(pm).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${tpY(v)}</td></tr>`).join("")||'<tr><td class="mu">沒有</td></tr>'}</table>`;
+ const g={};R.list.filter(x=>!x.pc&&/[bc]/.test(x.u)).forEach(x=>{const k=x.u+"|"+(x.n||x.d)+"|"+(x.n?"":"");const o=g[k]||(g[k]={u:x.u,n:x.n||"(未命名)",d:x.d,a:0,k:0});o.a+=x.a;o.k++;if(x.d<o.d)o.d=x.d});
+ const gl=Object.values(g).sort((a,b)=>a.d<b.d?-1:1),tc=gl.filter(x=>x.u==="c").reduce((a,x)=>a+x.a,0),tb=gl.filter(x=>x.u==="b").reduce((a,x)=>a+x.a,0);
+ h+=`<h2 style="font-size:15px;margin-top:16px">本月可報銷(只計實際支出,不含定期券涵蓋)</h2><table class="rk">${gl.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(TPUS[x.u])}・${esc(x.n)}(${x.k}程)</td><td>${tpY(x.a)}</td></tr>`).join("")||'<tr><td class="mu">本月沒有</td></tr>'}<tr><td></td><td><b>商務會議合計</b></td><td><b>${tpY(tc)}</b></td></tr><tr><td></td><td><b>出差合計</b></td><td><b>${tpY(tb)}</b></td></tr></table>`;
+ if($("#tpan")!==el)return;el.innerHTML=h;tpRp(R,y,mm);
+ $("#tpos").onclick=async()=>{const v=parseFloat($("#tpo").value);if(!(v>=0))return;mo.tpo=Math.round(v);await sm(ms);tpAn()};
+ $("#tpor").onclick=async()=>{delete mo.tpo;await sm(ms);tpAn()}}
+
+const TPMON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function tpRp(R,y,mm){const el=$("#tprp");if(!el)return;const miss=new Set(),en=j=>{const e=enm(j);if(!e){miss.add(j);return`<span style="color:var(--bad)">${esc(j)}</span>`}return esc(e)};
+ const L=R.list.filter(x=>!x.pc&&/[bc]/.test(x.u)),dt=d=>(+d.slice(8))+" "+TPMON[+d.slice(5,7)-1].slice(0,3)+" "+d.slice(0,4);
+ const pur=x=>x.u==="b"?"Business trip":(x.n||"Customer meeting"),gs=[];
+ L.forEach(x=>{const k=x.d+"|"+x.u+"|"+pur(x),g=gs[gs.length-1];if(g&&g.k===k)g.l.push(x);else gs.push({k,d:x.d,u:x.u,p:pur(x),l:[x]})});
+ const sum=a=>a.reduce((t,x)=>t+x.a,0),yen=n=>"¥"+Math.round(n).toLocaleString(),c=L.filter(x=>x.u==="c"),b=L.filter(x=>x.u==="b");
+ el.innerHTML=`<h2>Reimbursement report (English)</h2><p class="mu">Transportation expenses, ${TPMON[mm-1]} ${y}. Actual expenses only; legs covered by the commuter pass are excluded.</p>`+
+ (gs.map(g=>`<table class="rk" style="margin-top:10px"><tr><td colspan="3"><b>${esc(dt(g.d))} – ${esc(g.p)}</b></td></tr>${g.l.map(x=>`<tr><td colspan="2">${en(x.f)} → ${en(x.t)}</td><td>${yen(x.a)}</td></tr>`).join("")}<tr><td colspan="2"><b>Subtotal</b></td><td><b>${yen(sum(g.l))}</b></td></tr></table>`).join("")||'<div class="mu">No reimbursable expenses this month.</div>')+
+ (gs.length?`<table class="rk" style="margin-top:12px"><tr><td colspan="2">Customer meetings total</td><td>${yen(sum(c))}</td></tr><tr><td colspan="2">Business trips total</td><td>${yen(sum(b))}</td></tr><tr><td colspan="2"><b>Total to be reimbursed</b></td><td><b>${yen(sum(L))}</b></td></tr></table>`:"")+
+ (miss.size?`<p class="mu" style="color:var(--bad)">No English name yet for: ${[...miss].map(esc).join(", ")}. Add it by entering a trip with that station.</p>`:"")}
 
 /* ---------- Dropbox (OAuth PKCE, App Folder) ---------- */
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -556,6 +615,7 @@ async function imp(t){const s=$("#bs");let o;try{o=JSON.parse(t)}catch(e){s.text
     else nd[d]=y}
    m.days=Object.assign({},ex.days,nd);
    if(ex.tp&&ex.tp.length){const tp=ex.tp.slice();(m.tp||[]).forEach(p=>{if(!tp.some(z=>z.id===p.id))tp.push(p)});m.tp=tp}
+   if(ex.tpo!=null&&m.tpo==null)m.tpo=ex.tpo
    if(ex.inc&&ex.inc.length){const ii=ex.inc.slice();(m.inc||[]).forEach(i=>{if(!ii.some(y=>y.c===i.c))ii.push(i)});m.inc=ii}}
   m._ts=Date.now();M[k]=m;if(!idx.includes(k))idx.push(k);await sv(k,m);n++;if(n%10===0)s.textContent="匯入中… "+n+" / "+ks.length}
  await sv("idx",{list:idx});s.textContent="已匯入 "+n+" 個月份 ✓"+(diff.length?"。其中 "+diff.length+" 天原有內容和檔案不同,已用檔案內容取代:"+diff.slice(0,12).join("、")+(diff.length>12?" 等":""):"");sched(1000)}
