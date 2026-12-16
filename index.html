@@ -36,13 +36,14 @@ nav button{font-size:14px}
 </head>
 <body>
 <header><h1>生活記錄</h1><span id="st">載入中…</span></header>
-<nav><button data-t="in" class="on">輸入</button><button data-t="hi">歷史</button><button data-t="ch">圖表</button><button data-t="yr">年度總覽</button><button data-t="sr">搜尋報告</button><button data-t="se">設定</button><button data-t="ba">備份同步</button></nav>
+<nav><button data-t="in" class="on">輸入</button><button data-t="hi">歷史</button><button data-t="ch">圖表</button><button data-t="yr">年度總覽</button><button data-t="tp">交通費</button><button data-t="sr">搜尋報告</button><button data-t="se">設定</button><button data-t="ba">備份同步</button></nav>
 <main>
 <section id="in" class="sec on"></section>
 <section id="hi" class="sec"></section>
 <section id="se" class="sec"></section>
 <section id="ch" class="sec"></section>
 <section id="yr" class="sec"></section>
+<section id="tp" class="sec"></section>
 <section id="sr" class="sec"></section>
 <section id="ba" class="sec"></section>
 </main>
@@ -57,10 +58,10 @@ const IDB=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=index
  return{get:k=>tx("readonly",s=>s.get(k)),set:(k,v)=>tx("readwrite",s=>s.put(v,k))}})();
 const DEF={cur:["HKD","JPY","CNY","TWD","KRW","USD"],pay:["現金","信用卡/銀行扣款","PayPay","樂天Pay(積分)","IC卡","匯豐扣賬卡"],
 items:[{id:"weight",n:"體重",t:"num",u:"kg",w:"t"},{id:"act",n:"行動指數(共同活動次數)",t:"int",u:"",w:"y"},{id:"cig",n:"吸煙枝數",t:"int",u:"枝",w:"y"},{id:"drk",n:"有否飲酒",t:"yn",u:"",w:"y"},{id:"stp",n:"步行步數",t:"int",u:"步",w:"y"},{id:"rnk",n:"全球步數排名",t:"int",u:"",w:"y"}]};
-const SEED=[["譚仔三哥米線",78,"JPY","信用卡/銀行扣款",null,"外食及飲品",""],["駐車場",63,"JPY","現金",null,"車用支出","駐車場"],["高速道路料金",57,"JPY","信用卡/銀行扣款",null,"車用支出","高速道路料金"],["肉のハナマサ",56,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["業務スーパー",47,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["Amazon",42,"JPY","信用卡/銀行扣款",null,"購物及日用品",""],["ひまわり青果",37,"JPY","PayPay",null,"食品雜貨",""],["オーケー",35,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["サミット",31,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["Daiso",28,"JPY","信用卡/銀行扣款",null,"購物及日用品",""],["ニキ先生",28,"JPY","PayPay",3000,"教育及學習",""],["現金回贈",27,"JPY","匯豐扣賬卡",null,"金融及稅務","現金回贈"],["Suicaカード",26,"JPY","信用卡/銀行扣款",null,"交通","Suicaカード"],["まいばすけっと",23,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["セフンーイレブン",21,"JPY","信用卡/銀行扣款",null,"食品雜貨",""],["Tata",19,"JPY","信用卡/銀行扣款",null,"收入及退款","","r"],["コスモ",19,"JPY","信用卡/銀行扣款",null,"車用支出","ガソリン"],["ドン・キホーテ",17,"JPY","信用卡/銀行扣款",null,"購物及日用品",""],["三代目茂蔵",16,"JPY","現金",null,"外食及飲品",""],["京和商店",13,"JPY","PayPay",null,"食品雜貨",""]];
+const seed=()=>cfg&&cfg.seed||[];
 const DEFCATS=[{n:"食品雜貨"},{n:"外食及飲品"},{n:"飲酒"},{n:"煙"},{n:"交通",s:["八達通","Suicaカード","Pasmoカード","タクシー","バス","その他"]},{n:"車用支出",s:["ガソリン","駐車場","高速道路料金","トンネル","その他"]},{n:"居住支出",s:["管理費","水道局","電気代","ガス代","差餉","家賃","住宅ローン","その他"]},{n:"通訊及網絡"},{n:"醫療保健"},{n:"保險"},{n:"教育及學習"},{n:"捐款"},{n:"娛樂及閱讀"},{n:"購物及日用品"},{n:"旅行",s:["航空券","ホテル","ビザ","両替","その他"]},{n:"家人及轉帳"},{n:"金融及稅務",s:["現金回贈","利息","その他"]},{n:"收入及退款"},{n:"個人護理"},{n:"家務及人工"}];
-const DEFTRK=["ガス代=居住支出›ガス代","電気代=居住支出›電気代","水道局=居住支出›水道局","Softbank","IIJ","匯豐基金保險","ネコ天ハウス"],DEFRENT=["籐屋商事","ウエルスパーク"];
-const DEFFIX=["居住支出›住宅ローン","居住支出›ガス代","居住支出›電気代","居住支出›水道局","居住支出›管理費","居住支出›家賃","居住支出›差餉","IIJ","Softbank","Sompo>50000","固定資產稅","固定資産税","国定資産税","住民税","国税庁","JAF年費"];
+const DEFTRK=["ガス代=居住支出›ガス代","電気代=居住支出›電気代","水道局=居住支出›水道局"],DEFRENT=[];
+const DEFFIX=["居住支出›住宅ローン","居住支出›ガス代","居住支出›電気代","居住支出›水道局","居住支出›管理費","居住支出›家賃","居住支出›差餉","固定資產稅","固定資産税","国定資産税","住民税","国税庁"];
 function fixRule(t){let amt=0;const m=t.match(/^(.*?)>(\d+(?:\.\d+)?)$/);if(m){t=m[1].trim();amt=+m[2]}
  if(t.includes("›")){const[g,s]=t.split("›").map(x=>x.trim());return(n,G,S,a)=>G===g&&S===s&&Math.abs(a)>=amt}
  if(cfg.cats.some(c=>c.n===t))return(n,G,S,a)=>G===t&&Math.abs(a)>=amt;
@@ -79,13 +80,13 @@ async function gm(d){const k=mk(d);if(!M[k])M[k]=await ld(k)||{days:{}};return M
 async function gd(d){const m=await gm(d);return m.days[d]||(m.days[d]={v:{},e:[]})}
 async function sm(d){const k=mk(d);M[k]._ts=Date.now();if(!idx.includes(k)){idx.push(k);await sv("idx",{list:idx})}await sv(k,M[k]);sched()}
 async function scfg(){cfg._ts=Date.now();await sv("cfg",cfg);sched()}
-function fav(){const m={};SEED.forEach(x=>m[x[0]]={n:x[1],c:x[2],p:x[3],a:x[4],g:x[5],s:x[6],tt:x[7]||""});Object.entries(FQ).forEach(([k,v])=>m[k]=Object.assign({},m[k],v));return Object.entries(m).sort((a,b)=>b[1].n-a[1].n).slice(0,20)}
+function fav(){const m={};seed().forEach(x=>m[x[0]]={n:x[1],c:x[2],p:x[3],a:x[4],g:x[5],s:x[6],tt:x[7]||""});Object.entries(FQ).forEach(([k,v])=>m[k]=Object.assign({},m[k],v));return Object.entries(m).sort((a,b)=>b[1].n-a[1].n).slice(0,20)}
 const chips=()=>fav().map(([k])=>`<button class="btn g" style="margin:3px 3px 0 0;padding:6px 10px;font-size:14px" data-ch="${esc(k)}">${esc(k)}</button>`).join("");
 const catOpts=sel=>`<option value="">—</option>`+cfg.cats.map(c=>`<option${c.n===sel?" selected":""}>${esc(c.n)}</option>`).join("");
 const subOpts=(cat,sel)=>{const c=cfg.cats.find(x=>x.n===cat);return c&&c.s&&c.s.length?`<option value="">—</option>`+c.s.map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join(""):`<option value="">(無子分類)</option>`};
 function pick(k){const f=fav().find(x=>x[0]===k);if(!f)return;const v=f[1];$("#en").value=k;if(v.c&&cfg.cur.includes(v.c))$("#ec").value=v.c;if(v.p&&cfg.pay.includes(v.p))$("#ep").value=v.p;$("#ea").value=v.a!=null?v.a:"";
  $("#eg").value=v.g||"";$("#es").innerHTML=subOpts(v.g||"",v.s||"");$("#etx").value=v.tt||"";$("#erf").value=v.rf?"1":"";fixTouched=false;updFix();$("#ea").focus()}
-function bump(n,a,c,p,g,s,tt,rf){const o=FQ[n]||{},b=(SEED.find(x=>x[0]===n)||[])[1]||0;FQ[n]={n:(o.n||b)+1,c,p,g,s,tt:tt||"",rf:!!rf,la:a,a:o.la===a?a:null}}
+function bump(n,a,c,p,g,s,tt,rf){const o=FQ[n]||{},b=(seed().find(x=>x[0]===n)||[])[1]||0;FQ[n]={n:(o.n||b)+1,c,p,g,s,tt:tt||"",rf:!!rf,la:a,a:o.la===a?a:null}}
 function tot(e){const o={};e.forEach(x=>{if(x.k!==false)o[x.c]=(o[x.c]||0)+x.a});return Object.entries(o).map(([c,a])=>c+" "+a.toLocaleString(undefined,{maximumFractionDigits:2})).join(" / ")||"—"}
 function fld(it,val){const id="f_"+it.id,v=val==null?"":val;
  if(it.t==="yn")return`<select id="${id}"><option value="">—</option><option value="Y"${v==="Y"?" selected":""}>有</option><option value="N"${v==="N"?" selected":""}>沒有</option></select>`;
@@ -128,7 +129,7 @@ async function rIn(){
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{dY.e.splice(+b.dataset.del,1);ei=null;await sm(ed);rIn()});
  document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{ei=+b.dataset.ex;rIn();window.scrollTo(0,$("#en").getBoundingClientRect().top+scrollY-120)});
  document.querySelectorAll("[data-tt]").forEach(b=>b.onclick=async()=>{const x=dY.e[+b.dataset.tt];if(x.tt==="x")delete x.tt;else if(!x.tt)x.tt="x";await sm(ed);rIn()})}
-async function rHi(m){m=m||TODAY.slice(0,7);const mo=await gm(m+"-01"),ds=Object.keys(mo.days).sort().reverse(),all=ds.flatMap(d=>mo.days[d].e);
+async function rHi(m){m=m||TODAY.slice(0,7);const mo=await gm(m+"-01"),ds=Object.keys(mo.days).filter(d=>{const x=mo.days[d];return(x.e&&x.e.length)||Object.keys(x.v||{}).length}).sort().reverse(),all=ds.flatMap(d=>mo.days[d].e);
  $("#hi").innerHTML=`<div class="cd"><h2>月份</h2><input type="month" id="hm" value="${m}"></div>
  <div class="cd"><h2>Tata 報銷(本月)</h2><div class="mu" style="font-size:14px">${ttTxt(ttSum(all))}</div><button class="btn g" id="ty">查看全年報銷</button><div id="tyr"></div></div>`+`<div class="cd"><h2>本月飲酒及煙(包括單內拆分)</h2><div class="mu" style="font-size:14px">飲酒:${gTxt(gSum(all,"飲酒"))}<br>煙:${gTxt(gSum(all,"煙"))}</div></div>`+(ds.map(d=>{const x=mo.days[d],v=cfg.items.filter(i=>x.v[i.id]!=null).map(i=>i.n.split("(")[0]+" "+(x.v[i.id]==="Y"?"有":x.v[i.id]==="N"?"沒有":x.v[i.id])).join("・");
  return`<div class="cd"><div class="it" style="border:0;padding:0"><b>${d}</b><span>${esc(tot(x.e))}</span></div><div class="mu">${x.e.length} 筆支出${v?" ・ "+esc(v):""}</div><button class="btn g" data-ed="${d}">編輯這一天</button></div>`}).join("")||'<div class="cd mu">這個月沒有記錄</div>');
@@ -362,6 +363,119 @@ async function doReport(){const P=period(),o=$("#sro");o.innerHTML='<div class="
   {name:"每月",rows:[hd(["月份","消費("+cur+")","收入("+cur+")","步數","吸煙支數","行動數"]),...ml.map(m=>[m,fm2(mon[m].sp),fm2(mon[m].inc),mon[m].st,mon[m].cg,mon[m].ac])]},
   {name:"明細",rows:[hd(["日期","項目","金額","幣種","分類","子分類","付款方式","標籤","Tata","計入每日合計","其中飲酒","其中煙"]),...detail]},
   {name:"每日項目",rows:[hd(["日期","飲酒","行動","吸煙","步數","步數排名","體重"]),...days.filter(({x})=>Object.keys(x.v).length).map(({d,x})=>[d,x.v.drk||"",x.v.act==null?"":x.v.act,x.v.cig==null?(x.v.smk||""):x.v.cig,x.v.stp==null?"":x.v.stp,x.v.rnk==null?"":x.v.rnk,x.v.weight==null?"":x.v.weight])]}]};bindEx("#sro")}
+/* ---------- 交通費 ---------- */
+const TPSTN={"新井薬師前":"Araiyakushi-mae","恵比寿":"Ebisu","浜松町":"Hamamatsuchou","原宿":"Harajuku","池袋":"Ikebukuro","目黒":"Meguro","中井":"Nakai","野方":"Nogata","西武馬場":"Seibubaba","西武新宿":"Seibushinjuku","渋谷":"Shibuya","新橋":"Shimbashi","下落合":"Shimo-ochiai","品川":"Shinagawa","新宿":"Shinjuku","新大久保":"Shinokubo","高田馬場":"Takadanobaba","田町":"Tamachi","代々木":"Yoyogi","上石神井":"Kamishakujii","上井草":"Kamiigusa","井荻":"Iogi","下井草":"Shimoigusa","鷺ノ宮":"Saginomiya","都立家政":"Toritsu-kasei","沼袋":"Numabukuro","目白":"Mejiro","大塚":"Otsuka","五反田":"Gotanda","大崎":"Osaki","高輪":"Takanawa Gateway"},TPFARE={"S":{"st":["上石神井","上井草","井荻","下井草","鷺ノ宮","都立家政","野方","沼袋","新井薬師前","中井","下落合","高田馬場","西武新宿"],"f":{"上石神井|上井草":169,"上石神井|井荻":169,"上石神井|下井草":169,"上石神井|鷺ノ宮":207,"上石神井|都立家政":207,"上石神井|野方":207,"上石神井|沼袋":207,"上石神井|新井薬師前":207,"上石神井|中井":245,"上石神井|下落合":245,"上石神井|高田馬場":245,"上石神井|西武新宿":284,"上井草|井荻":169,"上井草|下井草":169,"上井草|鷺ノ宮":169,"上井草|都立家政":169,"上井草|野方":207,"上井草|沼袋":207,"上井草|新井薬師前":207,"上井草|中井":207,"上井草|下落合":245,"上井草|高田馬場":245,"上井草|西武新宿":245,"井荻|下井草":169,"井荻|鷺ノ宮":169,"井荻|都立家政":169,"井荻|野方":169,"井荻|沼袋":207,"井荻|新井薬師前":207,"井荻|中井":207,"井荻|下落合":207,"井荻|高田馬場":245,"井荻|西武新宿":245,"下井草|鷺ノ宮":169,"下井草|都立家政":169,"下井草|野方":169,"下井草|沼袋":169,"下井草|新井薬師前":207,"下井草|中井":207,"下井草|下落合":207,"下井草|高田馬場":207,"下井草|西武新宿":245,"鷺ノ宮|都立家政":169,"鷺ノ宮|野方":169,"鷺ノ宮|沼袋":169,"鷺ノ宮|新井薬師前":169,"鷺ノ宮|中井":207,"鷺ノ宮|下落合":207,"鷺ノ宮|高田馬場":207,"鷺ノ宮|西武新宿":245,"都立家政|野方":169,"都立家政|沼袋":169,"都立家政|新井薬師前":169,"都立家政|中井":207,"都立家政|下落合":207,"都立家政|高田馬場":207,"都立家政|西武新宿":207,"野方|沼袋":169,"野方|新井薬師前":169,"野方|中井":169,"野方|下落合":169,"野方|高田馬場":207,"野方|西武新宿":207,"沼袋|新井薬師前":169,"沼袋|中井":169,"沼袋|下落合":169,"沼袋|高田馬場":207,"沼袋|西武新宿":207,"新井薬師前|中井":169,"新井薬師前|下落合":169,"新井薬師前|高田馬場":169,"新井薬師前|西武新宿":207,"中井|下落合":169,"中井|高田馬場":169,"中井|西武新宿":169,"下落合|高田馬場":169,"下落合|西武新宿":169,"高田馬場|西武新宿":169}},"Y":{"st":["大塚","池袋","目白","高田馬場","新大久保","新宿","代々木","原宿","渋谷","恵比寿","目黒","五反田","大崎","品川","高輪","田町","浜松町","新橋"],"f":{"大塚|池袋":155,"大塚|目白":155,"大塚|高田馬場":199,"大塚|新大久保":199,"大塚|新宿":209,"大塚|代々木":209,"大塚|原宿":209,"大塚|渋谷":209,"大塚|恵比寿":253,"大塚|目黒":253,"大塚|五反田":253,"大塚|大崎":341,"大塚|品川":341,"大塚|高輪":341,"大塚|田町":341,"大塚|浜松町":253,"大塚|新橋":253,"池袋|目白":155,"池袋|高田馬場":155,"池袋|新大久保":199,"池袋|新宿":199,"池袋|代々木":199,"池袋|原宿":209,"池袋|渋谷":209,"池袋|恵比寿":209,"池袋|目黒":253,"池袋|五反田":253,"池袋|大崎":253,"池袋|品川":341,"池袋|高輪":341,"池袋|田町":341,"池袋|浜松町":341,"池袋|新橋":253,"目白|高田馬場":155,"目白|新大久保":155,"目白|新宿":199,"目白|代々木":199,"目白|原宿":199,"目白|渋谷":209,"目白|恵比寿":209,"目白|目黒":253,"目白|五反田":253,"目白|大崎":253,"目白|品川":253,"目白|高輪":341,"目白|田町":341,"目白|浜松町":341,"目白|新橋":341,"高田馬場|新大久保":155,"高田馬場|新宿":155,"高田馬場|代々木":199,"高田馬場|原宿":199,"高田馬場|渋谷":209,"高田馬場|恵比寿":209,"高田馬場|目黒":209,"高田馬場|五反田":253,"高田馬場|大崎":253,"高田馬場|品川":253,"高田馬場|高輪":253,"高田馬場|田町":253,"高田馬場|浜松町":253,"高田馬場|新橋":253,"新大久保|新宿":155,"新大久保|代々木":155,"新大久保|原宿":199,"新大久保|渋谷":199,"新大久保|恵比寿":209,"新大久保|目黒":209,"新大久保|五反田":209,"新大久保|大崎":209,"新大久保|品川":253,"新大久保|高輪":253,"新大久保|田町":253,"新大久保|浜松町":253,"新大久保|新橋":253,"新宿|代々木":155,"新宿|原宿":155,"新宿|渋谷":199,"新宿|恵比寿":199,"新宿|目黒":209,"新宿|五反田":209,"新宿|大崎":209,"新宿|品川":253,"新宿|高輪":253,"新宿|田町":253,"新宿|浜松町":253,"新宿|新橋":253,"代々木|原宿":155,"代々木|渋谷":155,"代々木|恵比寿":199,"代々木|目黒":199,"代々木|五反田":209,"代々木|大崎":209,"代々木|品川":209,"代々木|高輪":253,"代々木|田町":253,"代々木|浜松町":253,"代々木|新橋":253,"原宿|渋谷":155,"原宿|恵比寿":155,"原宿|目黒":199,"原宿|五反田":199,"原宿|大崎":209,"原宿|品川":209,"原宿|高輪":209,"原宿|田町":253,"原宿|浜松町":253,"原宿|新橋":253,"渋谷|恵比寿":155,"渋谷|目黒":199,"渋谷|五反田":199,"渋谷|大崎":199,"渋谷|品川":209,"渋谷|高輪":209,"渋谷|田町":209,"渋谷|浜松町":253,"渋谷|新橋":253,"恵比寿|目黒":155,"恵比寿|五反田":155,"恵比寿|大崎":199,"恵比寿|品川":199,"恵比寿|高輪":209,"恵比寿|田町":209,"恵比寿|浜松町":209,"恵比寿|新橋":253,"目黒|五反田":155,"目黒|大崎":155,"目黒|品川":199,"目黒|高輪":199,"目黒|田町":209,"目黒|浜松町":209,"目黒|新橋":209,"五反田|大崎":155,"五反田|品川":155,"五反田|高輪":199,"五反田|田町":199,"五反田|浜松町":209,"五反田|新橋":209,"大崎|品川":155,"大崎|高輪":155,"大崎|田町":199,"大崎|浜松町":199,"大崎|新橋":209,"品川|高輪":155,"品川|田町":155,"品川|浜松町":199,"品川|新橋":199,"高輪|田町":155,"高輪|浜松町":155,"高輪|新橋":199,"田町|浜松町":155,"田町|新橋":155,"浜松町|新橋":155}}},TPPT=[];
+const TPU={o:"往返公司 Office Travel",p:"私人 Personal Travel",b:"出差 Business travel",c:"商務會議 Customer visit"},TPUS={o:"公司往返",p:"私人",b:"出差",c:"商務會議"};
+let tpM=TODAY.slice(0,7),tpD=TODAY,tpE=null,tpPE=null,tpPre=null,tpAT=false,tpET=false,tpCh=[];
+const tpc=()=>{const t=cfg.tr||(cfg.tr={});t.stn=t.stn||{};t.lf=t.lf||{};t.pt=t.pt||[];t.nm=t.nm||[];return t};
+const enm=j=>tpc().stn[j]||TPSTN[j]||"";
+const tpSw=x=>x==="西武馬場"?"高田馬場":x;
+const tpInS=x=>x==="西武新宿"||x==="西武馬場"||(x!=="高田馬場"&&TPFARE.S.st.includes(x));
+function tpLine(f,t){if(tpInS(f)&&tpInS(t))return"S";if(TPFARE.Y.st.includes(f)&&TPFARE.Y.st.includes(t))return"Y";return""}
+function tpFare(f,t){const l=tpLine(f,t);if(!l||f===t)return null;const a=tpSw(f),b=tpSw(t),T=TPFARE[l].f;const v=T[a+"|"+b]!=null?T[a+"|"+b]:T[b+"|"+a];return v==null?null:v}
+function tpGuess(f,t,pc){const fr=tpFare(f,t),lf=tpc().lf[f+"→"+t];
+ if(pc)return fr!=null?[fr,"車費表"]:[null,""];
+ if(lf!=null)return[lf,"上次輸入"];return fr!=null?[fr,"車費表"]:[null,""]}
+const tpTpl=()=>{const m=new Map();[...TPPT,...tpc().pt].forEach(x=>m.set(x.n,x));return[...m.values()]};
+const tpSecTxt=s=>(s||[]).map(x=>x.l+" "+x.f+"–"+x.t).join("\n");
+function tpParseSec(t){const o=[];for(const l of String(t||"").split("\n").map(x=>x.trim()).filter(Boolean)){const m=l.match(/^(\S+)\s+(\S+?)\s*[–—\-－~〜→]\s*(\S+)$/);if(!m)return null;o.push({l:m[1],f:m[2],t:m[3]})}return o}
+function tpEnd(s){const[y,m,d]=s.split("-").map(Number),ny=m===12?y+1:y,nm=m===12?1:m+1,dim=DIM(ny,nm);
+ if(d>dim)return ny+"-"+pad(nm)+"-"+pad(dim);return addD(ny+"-"+pad(nm)+"-"+pad(d),-1)}
+function tpSum(mo){const o={};for(const d of Object.keys(mo.days||{}))for(const x of mo.days[d].tr||[]){const k=(x.pc?"m":"a")+x.u;o[k]=(o[k]||0)+x.a}return o}
+const tpY=n=>"¥"+Math.round(n).toLocaleString();
+function tpEn(){const f=$("#tpf").value.trim(),t=$("#tpt").value.trim(),old={};
+ const need=[f,t].filter((j,k)=>j&&!enm(j)&&!(k===1&&j===f)),sig=need.join("|");if($("#tpen").dataset.sig===sig)return;$("#tpen").dataset.sig=sig;
+ document.querySelectorAll("#tpen input").forEach(i=>{old[i.dataset.j]=i.value});const h=[];
+ [f,t].forEach((j,k)=>{if(j&&!enm(j)&&!(k===1&&j===f))h.push(`<div><label>${esc(j)} 的英文站名</label><input data-j="${esc(j)}" value="${esc(old[j]||"")}" autocapitalize="words" placeholder="例如 Kamishakujii"></div>`)});
+ $("#tpen").innerHTML=h.length?`<div class="r">${h.join("")}</div><p class="mu">報銷報告需要英文站名,只需輸入一次。</p>`:""}
+function tpAuto(){if(tpAT)return;const f=$("#tpf").value.trim(),t=$("#tpt").value.trim(),pc=$("#tpp").value==="m";
+ if(!f||!t){$("#tph").textContent="";return}const[a,s]=tpGuess(f,t,pc);
+ if(a!=null){$("#tpa").value=a;$("#tph").textContent="金額來自"+s+",可手動修改"}else{$("#tpa").value="";$("#tph").textContent="找不到車費,請輸入金額"}}
+function tpNameVis(){$("#tpnw").style.display=/[bc]/.test($("#tpu").value)?"block":"none"}
+async function tpSave(again){
+ const d=$("#tpd").value,f=$("#tpf").value.trim(),t=$("#tpt").value.trim(),a=parseFloat($("#tpa").value),pc=$("#tpp").value==="m",u=$("#tpu").value,n=$("#tpn").value.trim();
+ if(!/^\d{4}-\d\d-\d\d$/.test(d)||!f||!t||!(a>=0)){msg("⚠ 請填寫日期、起站、終站和金額");return}
+ const c=tpc();document.querySelectorAll("#tpen input").forEach(e=>{if(e.value.trim())c.stn[e.dataset.j]=e.value.trim()});
+ const o={f,t,a:Math.round(a),u};if(pc)o.pc=1;if(/[bc]/.test(u)&&n){o.n=n;if(!c.nm.includes(n))c.nm.push(n)}
+ if(!pc)c.lf[f+"→"+t]=o.a;await scfg();
+ if(tpE&&tpE.d!==d){const od=await gd(tpE.d);od.tr.splice(tpE.i,1);await sm(tpE.d)}
+ const day=await gd(d);day.tr=day.tr||[];if(tpE&&tpE.d===d)day.tr[tpE.i]=o;else day.tr.push(o);await sm(d);
+ tpE=null;tpD=d;tpM=d.slice(0,7);tpAT=false;
+ tpPre=again?{d,f:t,t:f,pc,u,n:o.n||""}:{d,pc,u,n:o.n||""};
+ msg("已加入 ✓");await rTp()}
+async function tpDel(d,i){if(!confirm("刪除這一程?"))return;const x=await gd(d);x.tr.splice(i,1);await sm(d);await rTp()}
+async function tpPSave(){
+ const s=$("#pts0").value,e=$("#pte").value,p=parseFloat($("#ptp").value),n=$("#ptn").value.trim(),sec=tpParseSec($("#ptc").value);
+ if(!/^\d{4}-\d\d-\d\d$/.test(s)||!/^\d{4}-\d\d-\d\d$/.test(e)||e<s||!n||!(p>=0)){msg("⚠ 請填寫名稱、購買日、到期日(不早於購買日)和價錢");return}
+ if(!sec){msg("⚠ 涵蓋路段格式:每行「路線 起站–終站」,例如 西武新宿線 野方–西武新宿");return}
+ const o={s,e,p:Math.round(p),n,sec};
+ if($("#ptr").checked){const c=tpc();c.pt=c.pt.filter(x=>x.n!==n);c.pt.push({n,p:o.p,sec});await scfg()}
+ if(tpPE){const om=await gm(tpPE.s);om.tp=(om.tp||[]).filter(x=>x.id!==tpPE.id);await sm(tpPE.s);o.id=tpPE.id}
+ const mo=await gm(s);mo.tp=mo.tp||[];let id=o.id||"tp"+s,k=2;while(mo.tp.some(x=>x.id===id))id=(o.id||"tp"+s)+"-"+k++;o.id=id;mo.tp.push(o);await sm(s);
+ tpPE=null;tpM=s.slice(0,7);msg("定期券已儲存 ✓");await rTp()}
+async function tpPDel(s,id){if(!confirm("刪除這張定期券記錄?"))return;const mo=await gm(s);mo.tp=(mo.tp||[]).filter(x=>x.id!==id);await sm(s);await rTp()}
+async function rTp(){
+ const[y,mm]=tpM.split("-").map(Number),pm=new Date(y,mm-2,1),pk=pm.getFullYear()+"-"+pad(pm.getMonth()+1);
+ const mo=await gm(tpM+"-01"),po=await gm(pk+"-01"),sm0=tpSum(mo),ms=tpM+"-01",me=tpM+"-"+pad(DIM(y,mm));
+ const ps=[...(po.tp||[]),...(mo.tp||[])].filter(p=>p.e>=ms&&p.s<=me).sort((a,b)=>a.s<b.s?-1:1);
+ const cnt={};[po,mo].forEach(m=>Object.keys(m.days).forEach(d=>(m.days[d].tr||[]).forEach(x=>{const k=[x.f,x.t,x.pc?1:0,x.u].join("|");cnt[k]=(cnt[k]||0)+1})));
+ tpCh=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k])=>k.split("|"));
+ const sum=(pc)=>"opbc".split("").map(u=>sm0[(pc?"m":"a")+u]||0),A=sum(0),B=sum(1);
+ const rows="opbc".split("").map((u,i)=>`<tr><td>${esc(TPU[u])}</td><td>${tpY(A[i])}</td><td>${tpY(B[i])}</td><td>${tpY(A[i]+B[i])}</td></tr>`).join("");
+ const sa=A.reduce((a,b)=>a+b,0),sb=B.reduce((a,b)=>a+b,0);
+ const ds=Object.keys(mo.days).filter(d=>(mo.days[d].tr||[]).length).sort().reverse();
+ const tl=ds.map(d=>`<div class="mu" style="margin-top:8px"><b>${d}</b></div>`+mo.days[d].tr.map((x,i)=>`<div class="it"><span>${esc(x.f)}→${esc(x.t)}<br><span class="mu">${x.pc?"定期券":"實際"}・${esc(TPUS[x.u])}${x.n?"・"+esc(x.n):""}</span></span><span>${tpY(x.a)}<br><button class="x" data-te="${d}|${i}">編輯</button><button class="x" data-td="${d}|${i}">✕</button></span></div>`).join("")).join("")||'<div class="mu">這個月沒有交通費記錄</div>';
+ const tpl=tpTpl(),stl=[...new Set([...Object.keys(TPSTN),...Object.keys(tpc().stn)])];
+ $("#tp").innerHTML=`<div class="cd"><h2>月份</h2><input type="month" id="tpm" value="${tpM}"></div>
+ <div class="cd"><h2>${tpE?"修改這一程":"新增一程"}</h2>${tpCh.length&&!tpE?`<div>${tpCh.map((c,i)=>`<button class="btn g" style="margin:3px 3px 0 0;padding:6px 10px;font-size:14px" data-tc="${i}">${esc(c[0])}→${esc(c[1])} ${c[2]==="1"?"定":"實"}・${esc(TPUS[c[3]])}</button>`).join("")}</div>`:""}
+ <label>日期</label><input type="date" id="tpd">
+ <div class="r"><div><label>起站</label><input id="tpf" list="tpsl" autocomplete="off"></div><div><label>終站</label><input id="tpt" list="tpsl" autocomplete="off"></div></div>
+ <datalist id="tpsl">${stl.map(s=>`<option value="${esc(s)}">`).join("")}</datalist><datalist id="tpnl">${tpc().nm.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
+ <button class="btn g" id="tpsw">⇄ 對調起終站</button><div id="tpen"></div>
+ <div class="r"><div><label>付款</label><select id="tpp"><option value="a">實際支付(現金/IC卡扣款)</option><option value="m">定期券涵蓋</option></select></div><div><label>金額 (JPY)</label><input id="tpa" type="number" inputmode="numeric"></div></div>
+ <p class="mu" id="tph"></p>
+ <label>用處</label><select id="tpu">${Object.keys(TPU).map(u=>`<option value="${u}">${esc(TPU[u])}</option>`).join("")}</select>
+ <div id="tpnw"><label>會議/出差名稱(報銷用)</label><input id="tpn" list="tpnl" autocomplete="off"></div>
+ <button class="btn" id="tps">${tpE?"更新":"加入"}</button> ${tpE?`<button class="btn g" id="tpx">取消編輯</button>`:`<button class="btn g" id="tpr">加入並預填回程</button>`}</div>
+ <div class="cd"><h2>本月交通費(${tpM})</h2><table class="rk"><tr><td></td><td>實際支出</td><td>定期券涵蓋</td><td>合計</td></tr>${rows}<tr><td><b>合計</b></td><td><b>${tpY(sa)}</b></td><td><b>${tpY(sb)}</b></td><td><b>${tpY(sa+sb)}</b></td></tr></table><p class="mu">「定期券涵蓋」是這些行程按車費計算的價值(不是實際支付)。這些記錄獨立於每日支出,不會計入支出總額。</p></div>
+ <div class="cd"><h2>定期券(涵蓋本月的)</h2>${ps.map(p=>`<div class="it"><span><b>${esc(p.s)} → ${esc(p.e)}</b><br><span class="mu">${esc(p.n)}<br>${esc(tpSecTxt(p.sec).replace(/\n/g," / "))}</span></span><span>${tpY(p.p)}<br><button class="x" data-pe="${p.s}|${esc(p.id)}">編輯</button><button class="x" data-pd="${p.s}|${esc(p.id)}">✕</button></span></div>`).join("")||'<div class="mu">本月沒有定期券記錄</div>'}
+ <h2 style="margin-top:14px">${tpPE?"修改定期券":"新增定期券"}</h2>
+ <label>選擇</label><select id="pt0">${tpl.map((t,i)=>`<option value="${i}">${esc(t.n)} ¥${t.p.toLocaleString()}</option>`).join("")}<option value="-1">自由輸入(新的路線/價錢)</option></select>
+ <label>名稱</label><input id="ptn">
+ <div class="r"><div><label>購買日(起始)</label><input type="date" id="pts0"></div><div><label>到期日</label><input type="date" id="pte"></div></div>
+ <label>價錢 (JPY)</label><input id="ptp" type="number" inputmode="numeric">
+ <label>涵蓋路段(每行一段:路線 起站–終站)</label><textarea id="ptc" style="min-height:70px"></textarea>
+ <label><input type="checkbox" id="ptr" style="width:auto"> 記住為新選項(下次可在上面選擇)</label>
+ <p class="mu">到期日預設為「下個月同一日的前一天」(例如 1/18 買 → 2/17),購買日是月底時的算法未經核實,請自行檢查並可修改。</p>
+ <button class="btn" id="pta">${tpPE?"更新定期券":"加入定期券"}</button>${tpPE?` <button class="btn g" id="ptx">取消編輯</button>`:""}</div>
+ <div class="cd"><h2>本月行程</h2>${tl}</div>`;
+ const P=tpPre||{};tpPre=null;
+ $("#tpd").value=P.d||(tpM===TODAY.slice(0,7)?TODAY:tpM+"-01");if(!P.d&&tpM!==TODAY.slice(0,7))tpD=$("#tpd").value;
+ if(!P.d&&tpM===TODAY.slice(0,7))$("#tpd").value=tpD.slice(0,7)===tpM?tpD:TODAY;
+ $("#tpf").value=P.f||"";$("#tpt").value=P.t||"";$("#tpp").value=P.pc?"m":"a";$("#tpu").value=P.u||"o";$("#tpn").value=P.n||"";
+ tpAT=P.a!=null;if(tpAT){$("#tpa").value=P.a;$("#tph").textContent=""}else tpAuto();
+ tpEn();tpNameVis();
+ const dn=()=>{if(!$("#tpn").value&&/[bc]/.test($("#tpu").value)){const l=((mo.days[$("#tpd").value]||{}).tr||[]).filter(x=>x.n).pop();if(l)$("#tpn").value=l.n}};dn();
+ $("#tpm").onchange=e=>{if(e.target.value){tpM=e.target.value;tpE=null;tpPE=null;rTp()}};
+ $("#tpf").onchange=$("#tpt").onchange=()=>{tpEn();tpAuto()};
+ $("#tpp").onchange=()=>{tpAT=false;tpAuto()};$("#tpa").oninput=()=>{tpAT=true;$("#tph").textContent=""};
+ $("#tpu").onchange=()=>{tpNameVis();dn()};$("#tpd").onchange=dn;
+ $("#tpsw").onclick=()=>{const a=$("#tpf").value;$("#tpf").value=$("#tpt").value;$("#tpt").value=a;tpAT=false;tpEn();tpAuto()};
+ $("#tps").onclick=()=>tpSave(false);if($("#tpr"))$("#tpr").onclick=()=>tpSave(true);
+ if($("#tpx"))$("#tpx").onclick=()=>{tpE=null;rTp()};
+ document.querySelectorAll("[data-tc]").forEach(b=>b.onclick=()=>{const c=tpCh[+b.dataset.tc];tpPre={d:$("#tpd").value,f:c[0],t:c[1],pc:c[2]==="1",u:c[3]};tpAT=false;rTp()});
+ document.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{const[d,i]=b.dataset.td.split("|");tpDel(d,+i)});
+ document.querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>{const[d,i]=b.dataset.te.split("|"),x=mo.days[d].tr[+i];tpE={d,i:+i};tpPre={d,f:x.f,t:x.t,pc:!!x.pc,u:x.u,n:x.n||"",a:x.a};rTp();scrollTo(0,0)});
+ const fillP=()=>{const v=+$("#pt0").value,t=tpl[v];if(t){$("#ptn").value=t.n;$("#ptp").value=t.p;$("#ptc").value=tpSecTxt(t.sec)}else{$("#ptn").value="";$("#ptp").value="";$("#ptc").value=""}};
+ const PE=tpPE?[...(po.tp||[]),...(mo.tp||[])].find(p=>p.id===tpPE.id):null;
+ if(PE){$("#pt0").value="-1";$("#ptn").value=PE.n;$("#ptp").value=PE.p;$("#ptc").value=tpSecTxt(PE.sec);$("#pts0").value=PE.s;$("#pte").value=PE.e;tpET=true}
+ else{fillP();$("#pts0").value=tpM===TODAY.slice(0,7)?TODAY:tpM+"-01";$("#pte").value=tpEnd($("#pts0").value);tpET=false}
+ $("#pt0").onchange=fillP;
+ $("#pts0").onchange=()=>{if(!tpET&&$("#pts0").value)$("#pte").value=tpEnd($("#pts0").value)};$("#pte").onchange=()=>{tpET=true};
+ $("#pta").onclick=tpPSave;if($("#ptx"))$("#ptx").onclick=()=>{tpPE=null;rTp()};
+ document.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{const[s,id]=b.dataset.pd.split("|");tpPDel(s,id)});
+ document.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>{const[s,id]=b.dataset.pe.split("|");tpPE={s,id};rTp();scrollTo(0,0)})}
+
 /* ---------- Dropbox (OAuth PKCE, App Folder) ---------- */
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const DBX={st:{},redirect:()=>location.origin+location.pathname,
@@ -396,13 +510,18 @@ async function saveFile(name,text){const f=new File([text],name,{type:"applicati
  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function imp(t){const s=$("#bs");let o;try{o=JSON.parse(t)}catch(e){s.textContent="檔案格式不正確";return}
  const lb=cfg.lb;
- if(o.cfg){const c=o.cfg,un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];for(const k of Object.keys(c))if(cfg[k]===undefined)cfg[k]=c[k];
+ if(o.cfg){const c=o.cfg,un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];const dflt={trk:DEFTRK,rent:DEFRENT,fix:DEFFIX};for(const k of Object.keys(c))if(cfg[k]===undefined||(dflt[k]&&JSON.stringify(cfg[k])===JSON.stringify(dflt[k])))cfg[k]=c[k];
   cfg.cur=un(cfg.cur,c.cur);cfg.pay=un(cfg.pay,c.pay);(c.items||[]).forEach(i=>{if(!cfg.items.some(x=>x.id===i.id))cfg.items.push(i)});
-  (c.cats||[]).forEach(g=>{const m=cfg.cats.find(x=>x.n===g.n);if(!m)cfg.cats.push(g);else if(g.s)m.s=un(m.s,g.s)});cfg.lb=lb;await scfg()}
+  (c.cats||[]).forEach(g=>{const m=cfg.cats.find(x=>x.n===g.n);if(!m)cfg.cats.push(g);else if(g.s)m.s=un(m.s,g.s)});if(c.tr){const t=tpc(),u=c.tr;Object.keys(u.stn||{}).forEach(k=>{if(!t.stn[k])t.stn[k]=u.stn[k]});Object.keys(u.lf||{}).forEach(k=>{if(t.lf[k]==null)t.lf[k]=u.lf[k]});(u.pt||[]).forEach(p=>{if(!t.pt.some(x=>x.n===p.n))t.pt.push(p)});t.nm=un(t.nm,u.nm)}cfg.lb=lb;await scfg()}
  const ks=Object.keys(o.months||{});let n=0,diff=[];
  for(const k of ks){let m=o.months[k];if(idx.includes(k)){const ex=M[k]||await ld(k)||{days:{}};
-   for(const d of Object.keys(m.days||{})){const x=ex.days&&ex.days[d];if(x&&((x.e&&x.e.length)||Object.keys(x.v||{}).length)&&JSON.stringify(x)!==JSON.stringify(m.days[d]))diff.push(d)}
-   m.days=Object.assign({},ex.days,m.days);
+   const has=z=>z&&((z.e&&z.e.length)||Object.keys(z.v||{}).length),nd={};
+   for(const d of Object.keys(m.days||{})){const x=ex.days&&ex.days[d],y=m.days[d];
+    if(has(y)){if(has(x)&&JSON.stringify({v:x.v,e:x.e})!==JSON.stringify({v:y.v,e:y.e}))diff.push(d);nd[d]=y;if(x&&x.tr&&x.tr.length||y.tr&&y.tr.length){const tr=(x&&x.tr||[]).slice();(y.tr||[]).forEach(t=>{if(!tr.some(z=>JSON.stringify(z)===JSON.stringify(t)))tr.push(t)});nd[d]=Object.assign({},y,{tr})}}
+    else if(x){const tr=(x.tr||[]).slice();(y.tr||[]).forEach(t=>{if(!tr.some(z=>JSON.stringify(z)===JSON.stringify(t)))tr.push(t)});nd[d]=Object.assign({},x,tr.length?{tr}:{})}
+    else nd[d]=y}
+   m.days=Object.assign({},ex.days,nd);
+   if(ex.tp&&ex.tp.length){const tp=ex.tp.slice();(m.tp||[]).forEach(p=>{if(!tp.some(z=>z.id===p.id))tp.push(p)});m.tp=tp}
    if(ex.inc&&ex.inc.length){const ii=ex.inc.slice();(m.inc||[]).forEach(i=>{if(!ii.some(y=>y.c===i.c))ii.push(i)});m.inc=ii}}
   m._ts=Date.now();M[k]=m;if(!idx.includes(k))idx.push(k);await sv(k,m);n++;if(n%10===0)s.textContent="匯入中… "+n+" / "+ks.length}
  await sv("idx",{list:idx});s.textContent="已匯入 "+n+" 個月份 ✓"+(diff.length?"。其中 "+diff.length+" 天原有內容和檔案不同,已用檔案內容取代:"+diff.slice(0,12).join("、")+(diff.length>12?" 等":""):"");sched(1000)}
@@ -418,7 +537,7 @@ function rBa(){const c=!!DBX.st.rt,lb=cfg.lb||"從未備份";
  $("#bf").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#bs").textContent="讀取檔案…";try{await imp(await f.text())}catch(err){$("#bs").textContent="讀取失敗:"+(err&&err.message||err)}};
  if(dp)$("#ins").onclick=async()=>{dp.prompt();await dp.userChoice;dp=null;rBa()}}
 function tab(t){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
- document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id===t));({in:rIn,hi:()=>rHi(),se:rSe,ch:()=>rCh(),yr:()=>rYr(),sr:rSr,ba:rBa})[t]()}
+ document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id===t));({in:rIn,hi:()=>rHi(),se:rSe,ch:()=>rCh(),yr:()=>rYr(),tp:()=>rTp(),sr:rSr,ba:rBa})[t]()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
 window.addEventListener("online",()=>sched(1000));
