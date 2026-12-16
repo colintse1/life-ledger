@@ -428,12 +428,13 @@ async function rTp(){
  const sa=A.reduce((a,b)=>a+b,0),sb=B.reduce((a,b)=>a+b,0);
  const ds=Object.keys(mo.days).filter(d=>(mo.days[d].tr||[]).length).sort().reverse();
  const tl=ds.map(d=>`<div class="mu" style="margin-top:8px"><b>${d}</b></div>`+mo.days[d].tr.map((x,i)=>`<div class="it"><span>${esc(x.f)}→${esc(x.t)}<br><span class="mu">${x.pc?"定期券":(x.m||"實際")}${x.cv?"(估算,定期券省 ¥"+x.cv+")":""}・${esc(TPUS[x.u])}${x.n?"・"+esc(x.n):""}</span></span><span>${tpY(x.a)}<br><button class="x" data-te="${d}|${i}">編輯</button><button class="x" data-td="${d}|${i}">✕</button></span></div>`).join("")).join("")||'<div class="mu">這個月沒有交通費記錄</div>';
- const tpl=tpTpl(),stl=[...new Set([...Object.keys(TPSTN),...Object.keys(tpc().stn)])];
+ const sc={};for(const k of idx){const dm=await gm(k.slice(1)+"-01");for(const dd of Object.keys(dm.days))(dm.days[dd].tr||[]).forEach(x=>{sc[x.f]=(sc[x.f]||0)+1;sc[x.t]=(sc[x.t]||0)+1})}
+ const tpl=tpTpl(),stl=[...new Set([...Object.keys(sc),...Object.keys(TPSTN),...Object.keys(tpc().stn)])].sort((a,b)=>(sc[b]||0)-(sc[a]||0)||(enm(a)||"~"+a).localeCompare(enm(b)||"~"+b,"en"));
  $("#tp").innerHTML=`<div class="cd"><h2>月份</h2><input type="month" id="tpm" value="${tpM}"></div>
  <div class="cd"><h2>${tpE?"修改這一程":"新增一程"}</h2>${tpCh.length&&!tpE?`<div>${tpCh.map((c,i)=>`<button class="btn g" style="margin:3px 3px 0 0;padding:6px 10px;font-size:14px" data-tc="${i}">${esc(c[0])}→${esc(c[1])} ${c[2]==="1"?"定":"實"}・${esc(TPUS[c[3]])}</button>`).join("")}</div>`:""}
  <label>日期</label><input type="date" id="tpd">
  <div class="r"><div><label>起站</label><input id="tpf" list="tpsl" autocomplete="off"></div><div><label>終站</label><input id="tpt" list="tpsl" autocomplete="off"></div></div>
- <datalist id="tpsl">${stl.map(s=>`<option value="${esc(s)}">`).join("")}</datalist><datalist id="tpnl">${tpc().nm.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
+ <datalist id="tpsl">${stl.map(s=>`<option value="${esc(s)}" label="${esc((enm(s)||"")+(sc[s]?" ("+sc[s]+")":""))}">`).join("")}</datalist><datalist id="tpnl">${tpc().nm.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
  <button class="btn g" id="tpsw">⇄ 對調起終站</button><div id="tpen"></div>
  <div class="r"><div><label>付款</label><select id="tpp"><option value="m">定期券涵蓋</option>${TPPM.map(x=>`<option value="${x}">${x}</option>`).join("")}</select></div><div><label>金額 (JPY)</label><input id="tpa" type="number" inputmode="numeric"></div></div>
  <p class="mu" id="tph" style="min-height:1.4em"></p><div id="tpsp"></div>
