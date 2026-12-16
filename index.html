@@ -389,7 +389,7 @@ const tpY=n=>"¥"+Math.round(n).toLocaleString();
 function tpEn(){const f=$("#tpf").value.trim(),t=$("#tpt").value.trim(),old={};
  const need=[f,t].filter((j,k)=>j&&!enm(j)&&!(k===1&&j===f)),sig=need.join("|");if($("#tpen").dataset.sig===sig)return;$("#tpen").dataset.sig=sig;
  document.querySelectorAll("#tpen input").forEach(i=>{old[i.dataset.j]=i.value});const h=[];
- [f,t].forEach((j,k)=>{if(j&&!enm(j)&&!(k===1&&j===f))h.push(`<div><label>${esc(j)} 的英文站名</label><input data-j="${esc(j)}" value="${esc(old[j]||"")}" autocapitalize="words" placeholder="例如 Kamishakujii"></div>`)});
+ [f,t].forEach((j,k)=>{if(j&&!enm(j)&&!(k===1&&j===f))h.push(`<div><label>${esc(j)} 的英文站名</label><input type="search" data-j="${esc(j)}" value="${esc(old[j]||"")}" autocapitalize="words" placeholder="例如 Kamishakujii"></div>`)});
  $("#tpen").innerHTML=h.length?`<div class="r">${h.join("")}</div><p class="mu">報銷報告需要英文站名,只需輸入一次。</p>`:""}
 function tpAuto(){if(tpAT)return;const f=$("#tpf").value.trim(),t=$("#tpt").value.trim(),pc=$("#tpp").value==="m";
  if(!f||!t){$("#tph").textContent="";return}const[a,s]=tpGuess(f,t,pc);
@@ -429,17 +429,17 @@ async function rTp(){
  const ds=Object.keys(mo.days).filter(d=>(mo.days[d].tr||[]).length).sort().reverse();
  const tl=ds.map(d=>`<div class="mu" style="margin-top:8px"><b>${d}</b></div>`+mo.days[d].tr.map((x,i)=>`<div class="it"><span>${esc(x.f)}→${esc(x.t)}<br><span class="mu">${x.pc?"定期券":(x.m||"實際")}${x.cv?"(估算,定期券省 ¥"+x.cv+")":""}・${esc(TPUS[x.u])}${x.n?"・"+esc(x.n):""}</span></span><span>${tpY(x.a)}<br><button class="x" data-te="${d}|${i}">編輯</button><button class="x" data-td="${d}|${i}">✕</button></span></div>`).join("")).join("")||'<div class="mu">這個月沒有交通費記錄</div>';
  const sc={};for(const k of idx){const dm=await gm(k.slice(1)+"-01");for(const dd of Object.keys(dm.days))(dm.days[dd].tr||[]).forEach(x=>{sc[x.f]=(sc[x.f]||0)+1;sc[x.t]=(sc[x.t]||0)+1})}
- const tpl=tpTpl(),stl=[...new Set([...Object.keys(sc),...Object.keys(TPSTN),...Object.keys(tpc().stn)])].sort((a,b)=>(sc[b]||0)-(sc[a]||0)||(enm(a)||"~"+a).localeCompare(enm(b)||"~"+b,"en"));
+ tpSC=sc;const tpl=tpTpl(),stl=[...new Set([...Object.keys(sc),...Object.keys(TPSTN),...Object.keys(tpc().stn)])].sort((a,b)=>(sc[b]||0)-(sc[a]||0)||(enm(a)||"~"+a).localeCompare(enm(b)||"~"+b,"en"));
  $("#tp").innerHTML=`<div class="cd"><h2>月份</h2><input type="month" id="tpm" value="${tpM}"></div>
  <div class="cd"><h2>${tpE?"修改這一程":"新增一程"}</h2>${tpCh.length&&!tpE?`<div>${tpCh.map((c,i)=>`<button class="btn g" style="margin:3px 3px 0 0;padding:6px 10px;font-size:14px" data-tc="${i}">${esc(c[0])}→${esc(c[1])} ${c[2]==="1"?"定":"實"}・${esc(TPUS[c[3]])}</button>`).join("")}</div>`:""}
  <label>日期</label><input type="date" id="tpd">
- <div class="r"><div><label>起站</label><input id="tpf" list="tpsl" autocomplete="off"></div><div><label>終站</label><input id="tpt" list="tpsl" autocomplete="off"></div></div>
+ <div class="r"><div><label>起站</label><input type="search" id="tpf" list="tpsl" autocomplete="off"></div><div><label>終站</label><input type="search" id="tpt" list="tpsl" autocomplete="off"></div></div>
  <datalist id="tpsl">${stl.map(s=>`<option value="${esc(s)}" label="${esc((enm(s)||"")+(sc[s]?" ("+sc[s]+")":""))}">`).join("")}</datalist><datalist id="tpnl">${tpc().nm.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
  <button class="btn g" id="tpsw">⇄ 對調起終站</button><div id="tpen"></div>
  <div class="r"><div><label>付款</label><select id="tpp"><option value="m">定期券涵蓋</option>${TPPM.map(x=>`<option value="${x}">${x}</option>`).join("")}</select></div><div><label>金額 (JPY)</label><input id="tpa" type="number" inputmode="numeric"></div></div>
  <p class="mu" id="tph" style="min-height:1.4em"></p><div id="tpsp"></div>
  <label>用處</label><select id="tpu">${Object.keys(TPU).map(u=>`<option value="${u}">${esc(TPU[u])}</option>`).join("")}</select>
- <div id="tpnw"><label>會議/出差名稱(報銷用)</label><input id="tpn" list="tpnl" autocomplete="off"></div>
+ <div id="tpnw"><label>會議/出差名稱(報銷用)</label><input type="search" id="tpn" list="tpnl" autocomplete="off"></div>
  <button class="btn" id="tps">${tpE?"更新":"加入"}</button> ${tpE?`<button class="btn g" id="tpx">取消編輯</button>`:`<button class="btn g" id="tpr">加入並預填回程</button>`}</div>
  <div class="cd"><h2>本月交通費(${tpM})</h2><table class="rk"><tr><td></td><td>實際支出</td><td>定期券涵蓋</td><td>合計</td></tr>${rows}<tr><td><b>合計</b></td><td><b>${tpY(sa)}</b></td><td><b>${tpY(sb)}</b></td><td><b>${tpY(sa+sb)}</b></td></tr></table><p class="mu">「定期券涵蓋」是這些行程按車費計算的價值(不是實際支付)。這些記錄獨立於每日支出,不會計入支出總額。</p></div>
  <div class="cd" id="tpan"></div>
@@ -455,7 +455,8 @@ async function rTp(){
  <p class="mu">到期日預設為「下個月同一日的前一天」(例如 1/18 買 → 2/17),購買日是月底時的算法未經核實,請自行檢查並可修改。</p>
  <button class="btn" id="pta">${tpPE?"更新定期券":"加入定期券"}</button>${tpPE?` <button class="btn g" id="ptx">取消編輯</button>`:""}</div>
  <div class="cd"><h2>本月行程</h2>${tl}</div>
- <div class="cd" id="tpfd"></div>`;
+ <div class="cd" id="tpfd"></div>
+ <div class="cd" id="tpsm"></div>`;
  const P=tpPre||{};tpPre=null;
  $("#tpd").value=P.d||(tpM===TODAY.slice(0,7)?TODAY:tpM+"-01");if(!P.d&&tpM!==TODAY.slice(0,7))tpD=$("#tpd").value;
  if(!P.d&&tpM===TODAY.slice(0,7))$("#tpd").value=tpD.slice(0,7)===tpM?tpD:TODAY;
@@ -482,9 +483,9 @@ async function rTp(){
  $("#pta").onclick=tpPSave;if($("#ptx"))$("#ptx").onclick=()=>{tpPE=null;rTp()};
  document.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{const[s,id]=b.dataset.pd.split("|");tpPDel(s,id)});
  document.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>{const[s,id]=b.dataset.pe.split("|");tpPE={s,id};rTp();scrollTo(0,0)});
- tpPS=ps;tpFD();tpAn()}
+ tpPS=ps;tpFD();tpSM();tpAn()}
 
-let tpFL="S";
+let tpFL="S",tpSC={};
 const tpPK=(L,a,b)=>L==="S"?tpFk(a==="高田馬場"?"西武馬場":a,b==="高田馬場"?"西武馬場":b):tpFk(a,b);
 const tpEf=(L,a,b)=>{const o=tpc().fo,k=tpPK(L,a,b);return o[k]!=null?o[k]:TPFARE[L].f[a+"|"+b]};
 function tpClr(a,b,old){const l=tpc().lf;[a+"→"+b,b+"→"+a].forEach(k=>{if(l[k]!=null&&l[k]===old)delete l[k]})}
@@ -492,7 +493,7 @@ function tpFD(){const c=tpc(),fo=c.fo,L=tpFL,el=$("#tpfd");
  const vals=[...new Set(Object.entries(TPFARE[L].f).map(([k,v])=>{const[a,b]=k.split("|");return tpEf(L,a,b)}))].sort((x,y)=>x-y);
  const fl=Object.entries(fo).sort();
  el.innerHTML=`<h2>車費表(單程車費)</h2><p class="mu">自動帶出的車費來自這裡。改了只影響之後新輸入的行程,已記錄的行程金額不變。</p>
- <label>查詢/修改單一路線</label><div class="r"><input id="tfa" list="tpsl" placeholder="起站" autocomplete="off"><input id="tfb" list="tpsl" placeholder="終站" autocomplete="off"></div>
+ <label>查詢/修改單一路線</label><div class="r"><input type="search" id="tfa" list="tpsl" placeholder="起站" autocomplete="off"><input type="search" id="tfb" list="tpsl" placeholder="終站" autocomplete="off"></div>
  <p class="mu" id="tfc" style="min-height:2.8em"></p><div class="r"><input id="tfn" type="number" inputmode="numeric" placeholder="新車費"><div><button class="btn" id="tfs" style="margin-top:0">儲存</button> <button class="btn g" id="tfr" style="margin-top:0">還原</button></div></div>
  <label style="margin-top:14px">整條線批量調整(例如全部 169 改為 170)</label>
  <div class="r"><select id="tfl"><option value="S"${L==="S"?" selected":""}>西武新宿線</option><option value="Y"${L==="Y"?" selected":""}>山手線</option></select><select id="tfo">${vals.map(v=>`<option value="${v}">現在 ¥${v}</option>`).join("")}</select></div>
@@ -569,6 +570,40 @@ function tpRp(R,y,mm){const el=$("#tprp");if(!el)return;const miss=new Set(),en=
  (gs.map(g=>`<table class="rk" style="margin-top:10px"><tr><td colspan="3"><b>${esc(dt(g.d))} – ${esc(g.p)}</b></td></tr>${g.l.map(x=>`<tr><td colspan="2">${en(x.f)} → ${en(x.t)}</td><td>${yen(x.a)}</td></tr>`).join("")}<tr><td colspan="2"><b>Subtotal</b></td><td><b>${yen(sum(g.l))}</b></td></tr></table>`).join("")||'<div class="mu">No reimbursable expenses this month.</div>')+
  (gs.length?`<table class="rk" style="margin-top:12px"><tr><td colspan="2">Customer meetings total</td><td>${yen(sum(c))}</td></tr><tr><td colspan="2">Business trips total</td><td>${yen(sum(b))}</td></tr><tr><td colspan="2"><b>Total to be reimbursed</b></td><td><b>${yen(sum(L))}</b></td></tr></table>`:"")+
  (miss.size?`<p class="mu" style="color:var(--bad)">No English name yet for: ${[...miss].map(esc).join(", ")}. Add it by entering a trip with that station.</p>`:"")}
+
+/* 盡量讓 Chrome/密碼管理員不在這些欄位顯示密碼、信用卡、地址的自動填入圖示 */
+(function(){const fix=e=>{e.setAttribute("autocomplete","off");e.setAttribute("data-lpignore","true");e.setAttribute("data-1p-ignore","true");e.setAttribute("data-form-type","other")},all=r=>r.querySelectorAll&&r.querySelectorAll("input,textarea,select").forEach(fix);
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName))fix(n);all(n)}}))).observe(document.documentElement,{childList:true,subtree:true});all(document)})();
+
+/* --- 車站管理:改英文名、更正日文站名 --- */
+const tpBI=x=>x==="西武新宿"||x==="西武馬場"||TPFARE.S.st.includes(x)||TPFARE.Y.st.includes(x);
+async function tpRename(a,b){const c=tpc();let n=0;
+ for(const k of idx){const d0=k.slice(1)+"-01",mo=await gm(d0);let ch=false;
+  Object.keys(mo.days).forEach(d=>(mo.days[d].tr||[]).forEach(x=>{if(x.f===a){x.f=b;ch=true;n++}if(x.t===a){x.t=b;ch=true;n++}}));
+  (mo.tp||[]).forEach(p=>(p.sec||[]).forEach(z=>{if(z.f===a){z.f=b;ch=true}if(z.t===a){z.t=b;ch=true}}));
+  if(ch)await sm(d0)}
+ const nl={};Object.keys(c.lf).forEach(k=>{const[f,t]=k.split("→");nl[(f===a?b:f)+"→"+(t===a?b:t)]=c.lf[k]});c.lf=nl;
+ const nf={};Object.keys(c.fo).forEach(k=>{const[f,t]=k.split("|");nf[tpFk(f===a?b:f,t===a?b:t)]=c.fo[k]});c.fo=nf;
+ if(c.stn[a]!=null){if(!c.stn[b])c.stn[b]=c.stn[a];delete c.stn[a]}
+ c.pt.forEach(p=>(p.sec||[]).forEach(z=>{if(z.f===a)z.f=b;if(z.t===a)z.t=b}));
+ await scfg();return n}
+function tpSM(){const el=$("#tpsm");if(!el)return;const no=Object.keys(tpSC).filter(j=>!enm(j)).sort((a,b)=>tpSC[b]-tpSC[a]);
+ el.innerHTML=`<h2>車站管理</h2><p class="mu">改正錯誤的英文站名,或把輸入錯的日文站名改正(會同時更改所有已記錄的行程)。</p>
+ ${no.length?`<div class="mu">還沒有英文名的車站(點選):</div><div>${no.map(j=>`<button class="btn g" style="margin:3px 3px 0 0;padding:5px 10px;font-size:14px" data-sn="${esc(j)}">${esc(j)}</button>`).join("")}</div>`:""}
+ <label>選擇車站</label><input type="search" id="sma" list="tpsl" autocomplete="off"><p class="mu" id="smi" style="min-height:1.4em"></p>
+ <label>英文名(留空 = 還原內建英文名)</label><div class="r"><input id="sme" autocapitalize="words"><button class="btn" id="smes" style="margin-top:0">儲存英文名</button></div>
+ <label style="margin-top:10px">更正日文站名</label><div class="r"><input type="search" id="smr" list="tpsl" autocomplete="off"><button class="btn" id="smrs" style="margin-top:0">改名</button></div><p class="mu" id="smm"></p>`;
+ const cur=()=>{const j=$("#sma").value.trim();$("#smm").textContent="";if(!j){$("#smi").textContent="";$("#sme").value="";return}
+  $("#smi").textContent="已記錄 "+(tpSC[j]||0)+" 次"+(tpBI(j)?"・這是內建路線的車站,只能改英文名,不能改日文名":"");$("#sme").value=enm(j)};
+ $("#sma").onchange=cur;
+ document.querySelectorAll("[data-sn]").forEach(b=>b.onclick=()=>{$("#sma").value=b.dataset.sn;cur();$("#sme").focus()});
+ $("#smes").onclick=async()=>{const j=$("#sma").value.trim(),v=$("#sme").value.trim();if(!j){$("#smm").textContent="⚠ 請先選擇車站";return}
+  const c=tpc();if(v)c.stn[j]=v;else delete c.stn[j];await scfg();await rTp();msg("英文名已更新 ✓")};
+ $("#smrs").onclick=async()=>{const a=$("#sma").value.trim(),b=$("#smr").value.trim();if(!a||!b||a===b){$("#smm").textContent="⚠ 請選擇車站並輸入新的日文站名";return}
+  if(tpBI(a)||tpBI(b)){$("#smm").textContent="⚠ 內建路線的車站(西武新宿線、山手線)不能改名";return}
+  const ex=(tpSC[b]||0)>0||enm(b)||Object.keys(tpc().stn).includes(b);
+  if(!confirm("把「"+a+"」("+(tpSC[a]||0)+" 次)全部改為「"+b+"」?"+(ex?"\n「"+b+"」已經存在,兩者會合併。":""))) return;
+  const n=await tpRename(a,b);await rTp();msg("已更改 "+n+" 處 ✓")}}
 
 /* ---------- Dropbox (OAuth PKCE, App Folder) ---------- */
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
