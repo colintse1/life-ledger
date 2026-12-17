@@ -553,22 +553,22 @@ async function tpAn(){const el=$("#tpan");if(!el)return;const[y,mm]=tpM.split("-
   `<table class="rk"><tr><td></td><td>實際支出</td><td>定期券涵蓋價值</td><td>合計</td></tr>`+"opbc".split("").map(u=>{const a=Q.A[u]||0,v=(Q.P[u]||0)+(Q.C[u]||0);return`<tr><td>${esc(TPUS[u])}</td><td>${tpY(a)}</td><td>${tpY(v)}</td><td>${tpY(a+(Q.P[u]||0))}</td></tr>`}).join("")+`</table><p class="mu">合計 = 實際支出 + 定期券直接涵蓋的行程車費(不含跨區間行程中定期券涵蓋的估算部分)。</p>`+tpSvBox(Q,p.p,p.e)}
  const pm={};R.list.filter(x=>!x.pc).forEach(x=>{const k=x.m||"(未記錄方式)";pm[k]=(pm[k]||0)+x.a});
  h+=`<h2 style="font-size:15px;margin-top:16px">本月實際支出按付款方式</h2><table class="rk">${Object.entries(pm).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${tpY(v)}</td></tr>`).join("")||'<tr><td class="mu">沒有</td></tr>'}</table>`;
- const g={};R.list.filter(x=>!x.pc&&/[bc]/.test(x.u)).forEach(x=>{const k=x.u+"|"+(x.n||x.d)+"|"+(x.n?"":"");const o=g[k]||(g[k]={u:x.u,n:x.n||"(未命名)",d:x.d,a:0,k:0});o.a+=x.a;o.k++;if(x.d<o.d)o.d=x.d});
- const gl=Object.values(g).sort((a,b)=>a.d<b.d?-1:1),tc=gl.filter(x=>x.u==="c").reduce((a,x)=>a+x.a,0),tb=gl.filter(x=>x.u==="b").reduce((a,x)=>a+x.a,0);
- h+=`<h2 style="font-size:15px;margin-top:16px">本月可報銷(只計實際支出,不含定期券涵蓋)</h2><table class="rk">${gl.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(TPUS[x.u])}・${esc(x.n)}(${x.k}程)</td><td>${tpY(x.a)}</td></tr>`).join("")||'<tr><td class="mu">本月沒有</td></tr>'}<tr><td></td><td><b>商務會議合計</b></td><td><b>${tpY(tc)}</b></td></tr><tr><td></td><td><b>出差合計</b></td><td><b>${tpY(tb)}</b></td></tr></table>`;
+ const g={};R.list.filter(x=>!x.pc&&x.u==="c").forEach(x=>{const k=x.u+"|"+(x.n||x.d)+"|"+(x.n?"":"");const o=g[k]||(g[k]={u:x.u,n:x.n||"(未命名)",d:x.d,a:0,k:0});o.a+=x.a;o.k++;if(x.d<o.d)o.d=x.d});
+ const gl=Object.values(g).sort((a,b)=>a.d<b.d?-1:1),tc=gl.filter(x=>x.u==="c").reduce((a,x)=>a+x.a,0),tb=0;
+ h+=`<h2 style="font-size:15px;margin-top:16px">本月可報銷(只計商務會議的實際支出;不含定期券涵蓋和出差)</h2><table class="rk">${gl.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(TPUS[x.u])}・${esc(x.n)}(${x.k}程)</td><td>${tpY(x.a)}</td></tr>`).join("")||'<tr><td class="mu">本月沒有</td></tr>'}<tr><td></td><td><b>商務會議合計</b></td><td><b>${tpY(tc)}</b></td></tr></table>`;
  if($("#tpan")!==el)return;el.innerHTML=h;tpRp(R,y,mm);
  $("#tpos").onclick=async()=>{const v=parseFloat($("#tpo").value);if(!(v>=0))return;mo.tpo=Math.round(v);await sm(ms);tpAn()};
  $("#tpor").onclick=async()=>{delete mo.tpo;await sm(ms);tpAn()}}
 
 const TPMON=["January","February","March","April","May","June","July","August","September","October","November","December"];
 function tpRp(R,y,mm){const el=$("#tprp");if(!el)return;const miss=new Set(),en=j=>{const e=enm(j);if(!e){miss.add(j);return`<span style="color:var(--bad)">${esc(j)}</span>`}return esc(e)};
- const L=R.list.filter(x=>!x.pc&&/[bc]/.test(x.u)),dt=d=>(+d.slice(8))+" "+TPMON[+d.slice(5,7)-1].slice(0,3)+" "+d.slice(0,4);
+ const L=R.list.filter(x=>!x.pc&&x.u==="c"),dt=d=>(+d.slice(8))+" "+TPMON[+d.slice(5,7)-1].slice(0,3)+" "+d.slice(0,4);
  const pur=x=>x.u==="b"?"Business trip":(x.n||"Customer meeting"),gs=[];
  L.forEach(x=>{const k=x.d+"|"+x.u+"|"+pur(x),g=gs[gs.length-1];if(g&&g.k===k)g.l.push(x);else gs.push({k,d:x.d,u:x.u,p:pur(x),l:[x]})});
- const sum=a=>a.reduce((t,x)=>t+x.a,0),yen=n=>"¥"+Math.round(n).toLocaleString(),c=L.filter(x=>x.u==="c"),b=L.filter(x=>x.u==="b");
- el.innerHTML=`<h2>Reimbursement report (English)</h2><p class="mu">Transportation expenses, ${TPMON[mm-1]} ${y}. Actual expenses only; legs covered by the commuter pass are excluded.</p>`+
+ const sum=a=>a.reduce((t,x)=>t+x.a,0),yen=n=>"¥"+Math.round(n).toLocaleString(),c=L;
+ el.innerHTML=`<h2>Reimbursement report (English)</h2><p class="mu">Transportation expenses, ${TPMON[mm-1]} ${y}. Customer meetings only. Actual expenses only; legs covered by the commuter pass and business trips are excluded.</p>`+
  (gs.map(g=>`<table class="rk" style="margin-top:10px"><tr><td colspan="3"><b>${esc(dt(g.d))} – ${esc(g.p)}</b></td></tr>${g.l.map(x=>`<tr><td colspan="2">${en(x.f)} → ${en(x.t)}</td><td>${yen(x.a)}</td></tr>`).join("")}<tr><td colspan="2"><b>Subtotal</b></td><td><b>${yen(sum(g.l))}</b></td></tr></table>`).join("")||'<div class="mu">No reimbursable expenses this month.</div>')+
- (gs.length?`<table class="rk" style="margin-top:12px"><tr><td colspan="2">Customer meetings total</td><td>${yen(sum(c))}</td></tr><tr><td colspan="2">Business trips total</td><td>${yen(sum(b))}</td></tr><tr><td colspan="2"><b>Total to be reimbursed</b></td><td><b>${yen(sum(L))}</b></td></tr></table>`:"")+
+ (gs.length?`<table class="rk" style="margin-top:12px"><tr><td colspan="2">Customer meetings total</td><td>${yen(sum(c))}</td></tr><tr><td colspan="2"><b>Total to be reimbursed</b></td><td><b>${yen(sum(L))}</b></td></tr></table>`:"")+
  (miss.size?`<p class="mu" style="color:var(--bad)">No English name yet for: ${[...miss].map(esc).join(", ")}. Add it by entering a trip with that station.</p>`:"")}
 
 /* 盡量讓 Chrome/密碼管理員不在這些欄位顯示密碼、信用卡、地址的自動填入圖示 */
