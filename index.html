@@ -140,7 +140,7 @@ async function rIn(){
    if(E){dY.e[ei]=en;ei=null}else{dY.e.push(en);bump(n,Math.abs(a),lastCur,p,g,s,tt,a<0&&tt!=="r");await sv("freq",FQ)}
    await sm(ed);rIn()};
  if(E)$("#cex").onclick=()=>{ei=null;rIn()};
- document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{dY.e.splice(+b.dataset.del,1);ei=null;await sm(ed);rIn()});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const x=dY.e[+b.dataset.del];if(!x||!confirm("確定刪除這筆支出?\n\n"+x.n+"\n"+x.a.toLocaleString()+" "+x.c+"\n日期:"+ed+"\n\n刪除後無法復原。"))return;dY.e.splice(+b.dataset.del,1);ei=null;await sm(ed);rIn()});
  document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{ei=+b.dataset.ex;rIn();window.scrollTo(0,$("#en").getBoundingClientRect().top+scrollY-120)});
  document.querySelectorAll("[data-tt]").forEach(b=>b.onclick=async()=>{const x=dY.e[+b.dataset.tt];if(x.tt==="x")delete x.tt;else if(!x.tt)x.tt="x";await sm(ed);rIn()})}
 async function rHi(m){m=m||TODAY.slice(0,7);const mo=await gm(m+"-01"),ds=Object.keys(mo.days).filter(d=>{const x=mo.days[d];return(x.e&&x.e.length)||Object.keys(x.v||{}).length}).sort().reverse(),all=ds.flatMap(d=>mo.days[d].e);
