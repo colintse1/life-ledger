@@ -70,7 +70,7 @@ const fixHit=(n,g,s,a)=>(cfg.fix||DEFFIX).some(t=>fixRule(String(t).trim())(n,g,
 function updFix(){if(fixTouched&&$("#en").value===fixName)return;fixTouched=false;const z=$("#ez");if(z)z.checked=fixHit($("#en").value,$("#eg").value,$("#es").value,parseFloat($("#ea").value)||0)}
 const TT={"":"—",x:"公務(可報銷)",r:"公司退回"};
 const calc=(t,T)=>{t=String(t||"").trim().replace(/[Tt總]/g,"("+T+")");if(!t)return 0;if(!/^[0-9+\-*/().\s]+$/.test(t))return NaN;try{const v=Function('"use strict";return ('+t+')')();return isFinite(v)?Math.round(v*100)/100:NaN}catch(e){return NaN}};
-const parts=e=>{const o=[],sp=e.sp||{};let m=e.a;for(const k in sp)if(sp[k]>0){o.push({g:k,s:"",a:sp[k]});m-=sp[k]}o.push({g:e.g||"",s:e.s||"",a:m});return o};
+const parts=e=>{const o=[],sp=e.sp||{};let m=e.a;for(const k in sp)if(sp[k]>0){o.push({g:k,s:"",a:sp[k],x:1});m-=sp[k]}o.push({g:e.g||"",s:e.s||"",a:m});return o};
 const gSum=(es,g)=>{const o={};es.forEach(e=>{if(e.k===false||e.a<=0)return;parts(e).forEach(p=>{if(p.g===g)o[e.c]=(o[e.c]||0)+p.a})});return o};
 const gTxt=o=>{const k=Object.keys(o);return k.length?k.map(c=>c+" "+o[c].toLocaleString(undefined,{maximumFractionDigits:2})).join(" / "):"—"};
 let cfg=null,M={},idx=[],FQ={},ed=TODAY,idate=null,lastCur="JPY",lastPay="現金",busy=false,timer=null,dp=null,ei=null,fixTouched=false,fixName="";
@@ -142,7 +142,7 @@ function rSe(){const it=cfg.items.map((i,n)=>`<div class="it"><span>${esc(i.n)} 
  <div class="cd"><h2>分類(每行一個,冒號後是子分類,用逗號分隔)</h2><textarea id="ct">${esc(cfg.cats.map(c=>c.n+(c.s&&c.s.length?": "+c.s.join(","):"")).join("\n"))}</textarea><button class="btn" id="cs">儲存分類</button></div>
  <div class="cd"><h2>每日項目的預設日期</h2><select id="idd"><option value="y"${cfg.itemDay==="t"?"":" selected"}>昨天(今天輸入昨天的數據;體重記今天)</option><option value="t"${cfg.itemDay==="t"?" selected":""}>今天</option></select></div>
  <div class="cd"><h2>必然支出的自動規則(每行一個)</h2><p class="mu">符合規則的支出,輸入時「必然支出」會自動打勾(仍可逐筆更改)。寫法:「分類›子分類」、「分類」、項目名稱(名稱包含該字),後面可加「>金額」表示金額達到該數才算,例如 Sompo>50000。</p><textarea id="fx">${esc((cfg.fix||DEFFIX).join("\n"))}</textarea><button class="btn" id="fxs">儲存規則</button></div>
- <div class="cd"><h2>年度總覽的追蹤項目(每行一個)</h2><p class="mu">寫法:「顯示名稱=分類›子分類」、「顯示名稱=分類」或直接寫項目名稱(名稱包含該字就計入)。</p><textarea id="tk">${esc((cfg.trk||[]).join("\n"))}</textarea><h2 style="margin-top:12px">租金收入項目名稱(用逗號分隔)</h2><input id="rn" value="${esc((cfg.rent||[]).join(","))}"><button class="btn" id="tks">儲存追蹤項目</button></div>
+ <div class="cd"><h2>年度總覽的追蹤項目(每行一個)</h2><p class="mu">寫法:「顯示名稱=其中飲酒」(只計輸入支出時「其中飲酒金額」那部分,例如買酒=其中飲酒;也可寫「其中煙」)、「顯示名稱=分類›子分類」、「顯示名稱=分類」或只寫分類名稱、子分類名稱(例如 ガソリン、駐車場;只有一個分類用了這個子分類名才行),或直接寫項目名稱(名稱包含該字就計入)。</p><textarea id="tk">${esc((cfg.trk||[]).join("\n"))}</textarea><h2 style="margin-top:12px">租金收入項目名稱(用逗號分隔)</h2><input id="rn" value="${esc((cfg.rent||[]).join(","))}"><button class="btn" id="tks">儲存追蹤項目</button></div>
  <div class="cd"><h2>幣種(用逗號分隔)</h2><input id="cu" value="${esc(cfg.cur.join(","))}"><h2 style="margin-top:14px">付款方式(用逗號分隔)</h2><input id="pa" value="${esc(cfg.pay.join(","))}"><button class="btn" id="sc">儲存</button></div>`;
  document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=async()=>{const i=cfg.items[+b.dataset.tg];i.off=!i.off;await scfg();rSe()});
  $("#ni").onclick=async()=>{const n=$("#nn").value.trim();if(!n)return;cfg.items.push({id:"i"+Date.now(),n,t:$("#nt").value,u:$("#nu").value.trim(),w:$("#nw").value});await scfg();rSe()};
@@ -232,8 +232,10 @@ async function rCh(){
 /* ---------- year overview (replaces the Excel Timesheet sheet) ---------- */
 let yrY=null,yrC=null;
 function specOf(t){const i=t.indexOf("="),label=(i>=0?t.slice(0,i):t).trim(),sp=(i>=0?t.slice(i+1):t).trim();let f;
- if(sp.includes("›")){const[g,s]=sp.split("›").map(x=>x.trim());f=e=>parts(e).filter(p=>p.g===g&&p.s===s).reduce((a,p)=>a+p.a,0)}
+ if(sp.startsWith("其中")){const g=sp.slice(2).trim().replace(/^金額/,"");f=e=>parts(e).filter(p=>p.x&&p.g===g).reduce((a,p)=>a+p.a,0)}
+ else if(sp.includes("›")){const[g,s]=sp.split("›").map(x=>x.trim());f=e=>parts(e).filter(p=>p.g===g&&p.s===s).reduce((a,p)=>a+p.a,0)}
  else if(cfg.cats.some(c=>c.n===sp))f=e=>parts(e).filter(p=>p.g===sp).reduce((a,p)=>a+p.a,0);
+ else if(cfg.cats.filter(c=>(c.s||[]).includes(sp)).length===1){const g=cfg.cats.find(c=>(c.s||[]).includes(sp)).n;f=e=>parts(e).filter(p=>p.g===g&&p.s===sp).reduce((a,p)=>a+p.a,0)}
  else{const k=sp.toLowerCase();f=e=>String(e.n).toLowerCase().includes(k)?e.a:0}
  return{label,f}}
 async function rYr(){
@@ -546,11 +548,36 @@ const tpSv=n=>n>=0?`<b style="color:var(--ac)">省了 ${tpY(n)}</b>`:`<b style="
 function tpSvBox(R,price,e){return`<table class="rk"><tr><td>涵蓋行程的車費價值</td><td></td></tr>`+
  "opbc".split("").map(u=>`<tr><td>${esc(TPUS[u])}</td><td>${tpY((R.P[u]||0)+(R.C[u]||0))}</td></tr>`).join("")+
  `<tr><td>定期券價錢</td><td>${tpY(price)}</td></tr><tr><td>公司往返+商務會議+出差(不含私人)</td><td>${tpSv(tpV(R,"obc")-price)}</td></tr><tr><td>全部用途(含私人)</td><td>${tpSv(tpV(R,"opbc")-price)}</td></tr></table>`}
+
+/* 假設:除了現有定期券外,再加買一張山手線定期券(預設 池袋–恵比寿 ¥6,240),看比現在實際另付的車費貴還是便宜 */
+function tpHyC(R){const c=tpc(),hy=c.hy||{p:6240,f:"池袋",t:"恵比寿"},st=TPFARE.Y.st,a=tpPos("Y",hy.f),b=tpPos("Y",hy.t),lo=Math.min(a,b),hi=Math.max(a,b),cur={},rem={};let est=0,skip=0;
+ R.list.filter(x=>!x.pc).forEach(x=>{const u=x.u;cur[u]=(cur[u]||0)+x.a;let r=x.a;
+  if(x.cv)skip++;
+  else if(tpLine(x.f,x.t)==="Y"&&lo>=0&&hi>=0){const i1=tpPos("Y",x.f),i2=tpPos("Y",x.t),A=Math.min(i1,i2),B=Math.max(i1,i2),c1=Math.max(A,lo),c2=Math.min(B,hi);
+   if(A!==B&&c1<c2){const sg=[];if(A<c1)sg.push([A,c1]);if(c2<B)sg.push([c2,B]);const fr=sg.map(([p,q])=>tpEfL("Y",st[p],st[q]));
+    if(fr.every(v=>v!=null)){r=sg.length?Math.min(x.a,fr.reduce((t,v)=>t+v,0)):0;if(sg.length)est++}}}
+  rem[u]=(rem[u]||0)+r});
+ return{hy,cur,rem,est,skip}}
+function tpHy(R,P0){const H=tpHyC(R),hy=H.hy,E=hy.p,AL=hy.al!=null?hy.al:14160,yst=TPFARE.Y.st,opt=v=>yst.map(x=>`<option value="${x}"${x===v?" selected":""}>${esc(x)}</option>`).join(""),
+ sm2=(o,us)=>us.reduce((t,u)=>t+(o[u]||0),0),cO=sm2(H.cur,["o","b"]),rO=sm2(H.rem,["o","b"]),cP=H.cur.p||0,rP=H.rem.p||0,
+ n1=AL-P0-cO,n2=AL-P0-E-rO,m1=n1-cP,m2=n2-rP,sg=n=>`<b style="color:${n>=0?"var(--ac)":"var(--bad)"}">${n>=0?"賺 ":"蝕 "}${tpY(Math.abs(n))}</b>`,ng=n=>"−"+tpY(n);
+ return`<h2 style="font-size:15px;margin-top:16px">假設:現有定期券再加買山手線定期券</h2><p class="mu">只比較「實際記錄的行程」。你步行的日子沒有記錄,不會計入。假設現有定期券不變,另加一張山手線定期券。</p>
+ <div class="r"><div><label>山手線定期券 起站</label><select id="tphf">${opt(hy.f)}</select></div><div><label>終站</label><select id="tpht">${opt(hy.t)}</select></div></div>
+ <div class="r"><div><label>加買這張券一個月價錢 (JPY)</label><input id="tphp" type="number" inputmode="numeric" value="${E}"></div><div><label>公司每月津貼 (JPY)</label><input id="tpha" type="number" inputmode="numeric" value="${AL}"></div></div><button class="btn" id="tphs" style="margin-top:0">儲存</button>
+ <table class="rk" style="margin-top:8px"><tr><td></td><td>現在</td><td>加買後</td></tr>
+ <tr><td>公司津貼</td><td>${tpY(AL)}</td><td>${tpY(AL)}</td></tr>
+ <tr><td>定期券價錢</td><td>${ng(P0)}</td><td>${ng(P0+E)}</td></tr>
+ <tr><td>自付車費:公司往返+出差</td><td>${ng(cO)}</td><td>${ng(rO)}</td></tr>
+ <tr><td><b>每月(不含私人)</b></td><td>${sg(n1)}</td><td>${sg(n2)}</td></tr>
+ <tr><td>自付車費:私人</td><td>${ng(cP)}</td><td>${ng(rP)}</td></tr>
+ <tr><td><b>每月(含私人)</b></td><td>${sg(m1)}</td><td>${sg(m2)}</td></tr></table>
+ <p style="margin-top:8px">加買後比現在:不含私人 ${sg(n2-n1)};含私人 ${sg(m2-m1)}</p>
+ <p class="mu">商務會議的車費不列入:現在沒有定期券涵蓋,可全額報銷;加買後被新券涵蓋的行程不報銷但也不用另付,沒有涵蓋的仍然報銷,所以兩邊對你都是零成本。${H.est?`有 ${H.est} 程跨出範圍的行程,範圍外的部分按車費表估算(上限為原車費)。`:""}${H.skip?`有 ${H.skip} 程已經有估算分拆的行程,沒有再重新分拆。`:""}</p>`}
 async function tpAn(){const el=$("#tpan");if(!el)return;const[y,mm]=tpM.split("-").map(Number),ms=tpM+"-01",me=tpM+"-"+pad(DIM(y,mm)),mo=await gm(ms);
  const ov=Math.max(0,0);let best=null,bd=-1;for(const p of tpPS){const a=p.s>ms?p.s:ms,b=p.e<me?p.e:me;if(b<a)continue;const dd=(new Date(b)-new Date(a))/864e5+1;if(dd>bd){bd=dd;best=p}}
  const auto=best?best.p:0,price=mo.tpo!=null?mo.tpo:auto,R=await tpRange(ms,me);
  let h=`<h2>省錢分析</h2><p class="mu">「涵蓋行程的車費價值」= 定期券涵蓋的行程按車費計算的金額(包括跨區間行程中定期券涵蓋的估算部分)。省 = 價值 − 定期券價錢。</p><h2 style="font-size:15px">日曆月 ${tpM}(假設從 1 日起買)</h2>
- <label>定期券價錢(預設:當月使用日數最多的那張${best?":"+esc(best.n)+" ¥"+best.p.toLocaleString():",本月沒有定期券記錄"})</label><div class="r"><input id="tpo" type="number" inputmode="numeric" value="${price}"><div><button class="btn" id="tpos" style="margin-top:0">儲存</button> <button class="btn g" id="tpor" style="margin-top:0">預設</button></div></div>`+tpSvBox(R,price);
+ <label>定期券價錢(預設:當月使用日數最多的那張${best?":"+esc(best.n)+" ¥"+best.p.toLocaleString():",本月沒有定期券記錄"})</label><div class="r"><input id="tpo" type="number" inputmode="numeric" value="${price}"><div><button class="btn" id="tpos" style="margin-top:0">儲存</button> <button class="btn g" id="tpor" style="margin-top:0">預設</button></div></div>`+tpSvBox(R,price)+tpHy(R,price);
  for(const p of tpPS.filter(p=>p.e>=ms&&p.s<=me)){const Q=await tpRange(p.s,p.e);
   h+=`<h2 style="font-size:15px;margin-top:16px">實際有效期 ${esc(p.s)} → ${esc(p.e)}(¥${p.p.toLocaleString()})</h2>`+(Q.last&&Q.last<p.e?`<p class="mu">⚠ 有效期內最後一筆記錄是 ${Q.last},之後沒有記錄,數字可能未完整。</p>`:"")+(Q.last?"":`<p class="mu">⚠ 有效期內沒有記錄。</p>`)+(Q.first&&Q.first>p.s?`<p class="mu">⚠ 有效期內最早一筆記錄是 ${Q.first},之前沒有記錄,數字可能未完整。</p>`:"")+
   `<table class="rk"><tr><td></td><td>實際支出</td><td>定期券涵蓋價值</td><td>合計</td></tr>`+"opbc".split("").map(u=>{const a=Q.A[u]||0,v=(Q.P[u]||0)+(Q.C[u]||0);return`<tr><td>${esc(TPUS[u])}</td><td>${tpY(a)}</td><td>${tpY(v)}</td><td>${tpY(a+(Q.P[u]||0))}</td></tr>`}).join("")+`</table><p class="mu">合計 = 實際支出 + 定期券直接涵蓋的行程車費(不含跨區間行程中定期券涵蓋的估算部分)。</p>`+tpSvBox(Q,p.p,p.e)}
@@ -562,6 +589,7 @@ async function tpAn(){const el=$("#tpan");if(!el)return;const[y,mm]=tpM.split("-
  const bl=R.list.filter(x=>!x.pc&&x.u==="b"),bt=bl.reduce((a,x)=>a+x.a,0);
  h+=`<h2 style="font-size:15px;margin-top:16px">本月出差實際支出(另計,不計入上面的可報銷)</h2><table class="rk">${bl.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.f)} → ${esc(x.t)}</td><td>${tpY(x.a)}</td></tr>`).join("")||'<tr><td class="mu">本月沒有</td></tr>'}<tr><td></td><td><b>出差合計</b></td><td><b>${tpY(bt)}</b></td></tr></table>`;
  if($("#tpan")!==el)return;el.innerHTML=h;tpRp(R,y,mm);
+ $("#tphs").onclick=async()=>{const v=parseFloat($("#tphp").value);if(!(v>=0))return;const al=parseFloat($("#tpha").value);tpc().hy={p:Math.round(v),al:al>=0?Math.round(al):14160,f:$("#tphf").value,t:$("#tpht").value};await scfg();tpAn()};
  $("#tpos").onclick=async()=>{const v=parseFloat($("#tpo").value);if(!(v>=0))return;mo.tpo=Math.round(v);await sm(ms);tpAn()};
  $("#tpor").onclick=async()=>{delete mo.tpo;await sm(ms);tpAn()}}
 
