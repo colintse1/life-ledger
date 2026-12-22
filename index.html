@@ -109,7 +109,7 @@ async function rIn(){
  <div class="cd"><h2>${E?"編輯支出":"支出"}</h2>${E?"":`<div>${chips()}</div>`}<label>項目</label><input id="en" value="${esc(ev.n||"")}" placeholder="可自由輸入,或點上面的常用項目">
  <div class="r"><div><label>金額</label><input id="ea" type="number" inputmode="decimal" step="any" value="${E?Math.abs(E.a):""}"></div><div><label>幣種</label><select id="ec">${cfg.cur.map(c=>`<option${c===ecur?" selected":""}>${esc(c)}</option>`).join("")}</select></div></div>
  <label>類型</label><select id="erf"><option value="">支出</option><option value="1"${E&&E.a<0&&E.tt!=="r"?" selected":""}>退款或收入(記為負數)</option></select>
- <div class="r"><div><label>付款方式</label><select id="ep"><option value="">—</option>${cfg.pay.map(p=>`<option${p===epay?" selected":""}>${esc(p)}</option>`).join("")}</select></div><div><label>分類</label><select id="eg">${catOpts(ev.g||"")}</select></div></div>
+ <div class="r"><div><label>付款方式</label><select id="ep"><option value="">—</option>${(epay&&!cfg.pay.includes(epay)?cfg.pay.concat(epay):cfg.pay).map(p=>`<option${p===epay?" selected":""}>${esc(p)}</option>`).join("")}</select></div><div><label>分類</label><select id="eg">${catOpts(ev.g||"")}</select></div></div>
  <div class="r"><div><label>子分類</label><select id="es">${subOpts(ev.g||"",ev.s||"")}</select></div><div><label>標籤(可留空)</label><input id="et" value="${esc(ev.t||"")}"></div></div>
  <label>Tata(公司報銷)</label><select id="etx"><option value="">—</option><option value="x"${ev.tt==="x"?" selected":""}>公務支出(可報銷)</option><option value="r"${ev.tt==="r"?" selected":""}>公司退回(輸入正數)</option></select>
  <label>折算金額(外幣支出報銷用,可留空;日圓支出不用填)</label><div class="r"><div><label>匯率 (1 原幣 = ? 折算幣種)</label><input id="erate" type="number" inputmode="decimal" step="any" value="${erv}"></div><div><label>折算幣種</label><select id="etc">${cfg.cur.map(c=>`<option${c===etcv?" selected":""}>${esc(c)}</option>`).join("")}</select></div></div>
@@ -151,20 +151,34 @@ async function rHi(m){m=m||TODAY.slice(0,7);const mo=await gm(m+"-01"),ds=Object
  $("#ty").onclick=async()=>{const y=m.slice(0,4);let h=`<p class="mu">${y} 年</p>`;const yt=[];
   for(let i=1;i<=12;i++){const mm=y+"-"+pad(i),mo2=await gm(mm+"-01"),es=Object.values(mo2.days).flatMap(d=>d.e);yt.push(...es);const t=ttSum(es);if(Object.keys(t).length)h+=`<div class="it"><b>${i} 月</b><span style="text-align:right">${ttTxt(t)}</span></div>`}
   h+=`<div class="it"><b>全年</b><span style="text-align:right"><b>${ttTxt(ttSum(yt))}</b></span></div>`;$("#tyr").innerHTML=h}}
+/* 付款方式清單編輯器(設定頁用):加入、改名(同時更新所有已記錄的)、刪除(過去記錄保留)、上移下移 */
+let plB=false;function plEd(el,o){const L=o.get(),bt=(c,i,t)=>`<button class="x" data-${c}="${i}">${t}</button>`;
+ el.innerHTML=`<h2>${o.title}</h2><p class="mu">${o.note}</p>`+L.map((x,i)=>`<div class="r" style="grid-template-columns:1fr auto auto auto;align-items:center;margin-bottom:6px"><input data-lpn="${i}" value="${esc(x)}">${bt("lpu",i,"↑")}${bt("lpd",i,"↓")}${bt("lpx",i,"刪除")}</div>`).join("")+`<div class="r" style="grid-template-columns:1fr auto;align-items:center"><input class="lpnew" placeholder="新增付款方式"><button class="btn lpadd" style="margin-top:0">加入</button></div><div class="mu lpmsg" style="min-height:20px"></div>`;
+ const say=t=>{const m=el.querySelector(".lpmsg");if(m)m.textContent=t},save=async a=>{await o.set(a);plEd(el,o)},warn=n=>o.protect&&o.protect.includes(n)?"\n\n⚠ 「"+n+"」在程式裏有特別處理,改名或刪除後這個處理會失效。":"";
+ el.querySelectorAll("[data-lpn]").forEach(i=>i.onchange=async()=>{if(plB)return;plB=true;try{const k=+i.dataset.lpn,a=L[k],b=i.value.trim();if(!b||b===a){i.value=a;return}
+  if(L.includes(b)){i.value=a;say("⚠ 已經有「"+b+"」");return}
+  if(!confirm("把「"+a+"」改名為「"+b+"」?\n所有已記錄的「"+a+"」都會一併改為「"+b+"」。"+warn(a))){i.value=a;return}
+  const n=await o.ren(a,b),N=L.slice();N[k]=b;await save(N);say("已改名,更新了 "+n+" 筆記錄")}finally{plB=false}});
+ el.querySelectorAll("[data-lpx]").forEach(b=>b.onclick=async()=>{const k=+b.dataset.lpx,a=L[k];if(!confirm("刪除付款方式「"+a+"」?\n過去已記錄的「"+a+"」會保留原樣,只是以後輸入時選單裏不再有它。"+warn(a)))return;await save(L.filter((_,j)=>j!==k))});
+ el.querySelectorAll("[data-lpu],[data-lpd]").forEach(b=>b.onclick=async()=>{const up=b.dataset.lpu!=null,k=+(up?b.dataset.lpu:b.dataset.lpd),j=up?k-1:k+1;if(j<0||j>=L.length)return;const N=L.slice();[N[k],N[j]]=[N[j],N[k]];await save(N)});
+ el.querySelector(".lpadd").onclick=async()=>{const b=el.querySelector(".lpnew").value.trim();if(!b)return;if(L.includes(b)){say("⚠ 已經有「"+b+"」");return}await save(L.concat(b))}}
+async function plRen(f,a,b){let n=0;for(const k of idx){const d0=k.slice(1)+"-01",mo=await gm(d0);let ch=false;Object.values(mo.days).forEach(x=>x.e.forEach(e=>{if(e.p===a){e.p=b;ch=true;n++}}));if(ch)await sm(d0)}
+ Object.values(FQ).forEach(v=>{if(v.p===a)v.p=b});await sv("freq",FQ);if(lastPay===a)lastPay=b;return n}
 function rSe(){const it=cfg.items.map((i,n)=>`<div class="it"><span>${esc(i.n)} <span class="mu">${i.t==="yn"?"是/否":i.t==="int"?"整數":"小數"}・${i.w==="t"?"記今天":"記昨天"}${i.off?"・已停用":""}</span></span><button class="x" data-tg="${n}">${i.off?"啟用":"停用"}</button></div>`).join("");
  $("#se").innerHTML=`<div class="cd"><h2>每日項目</h2>${it}<label>新增項目名稱</label><input id="nn"><div class="r"><div><label>類型</label><select id="nt"><option value="int">整數</option><option value="num">小數</option><option value="yn">是/否</option></select></div><div><label>單位</label><input id="nu"></div></div><label>記錄哪一天</label><select id="nw"><option value="y">昨天</option><option value="t">今天</option></select><button class="btn" id="ni">新增項目</button></div>
  <div class="cd"><h2>分類(每行一個,冒號後是子分類,用逗號分隔)</h2><textarea id="ct">${esc(cfg.cats.map(c=>c.n+(c.s&&c.s.length?": "+c.s.join(","):"")).join("\n"))}</textarea><button class="btn" id="cs">儲存分類</button></div>
  <div class="cd"><h2>每日項目的預設日期</h2><select id="idd"><option value="y"${cfg.itemDay==="t"?"":" selected"}>昨天(今天輸入昨天的數據;體重記今天)</option><option value="t"${cfg.itemDay==="t"?" selected":""}>今天</option></select></div>
  <div class="cd"><h2>必然支出的自動規則(每行一個)</h2><p class="mu">符合規則的支出,輸入時「必然支出」會自動打勾(仍可逐筆更改)。寫法:「分類›子分類」、「分類」、項目名稱(名稱包含該字),後面可加「>金額」表示金額達到該數才算,例如 Sompo>50000。</p><textarea id="fx">${esc((cfg.fix||DEFFIX).join("\n"))}</textarea><button class="btn" id="fxs">儲存規則</button></div>
  <div class="cd"><h2>年度總覽的追蹤項目(每行一個)</h2><p class="mu">寫法:「顯示名稱=其中飲酒」(只計輸入支出時「其中飲酒金額」那部分,例如買酒=其中飲酒;也可寫「其中煙」)、「顯示名稱=分類›子分類」、「顯示名稱=分類」或只寫分類名稱、子分類名稱(例如 ガソリン、駐車場;只有一個分類用了這個子分類名才行),或直接寫項目名稱(名稱包含該字就計入)。</p><textarea id="tk">${esc((cfg.trk||[]).join("\n"))}</textarea><h2 style="margin-top:12px">租金收入項目名稱(用逗號分隔)</h2><input id="rn" value="${esc((cfg.rent||[]).join(","))}"><button class="btn" id="tks">儲存追蹤項目</button></div>
- <div class="cd"><h2>幣種(用逗號分隔)</h2><input id="cu" value="${esc(cfg.cur.join(","))}"><h2 style="margin-top:14px">付款方式(用逗號分隔)</h2><input id="pa" value="${esc(cfg.pay.join(","))}"><button class="btn" id="sc">儲存</button></div>`;
+ <div class="cd"><h2>幣種(用逗號分隔)</h2><input id="cu" value="${esc(cfg.cur.join(","))}"><button class="btn" id="sc">儲存</button></div><div class="cd" id="plg"></div>`;
  document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=async()=>{const i=cfg.items[+b.dataset.tg];i.off=!i.off;await scfg();rSe()});
  $("#ni").onclick=async()=>{const n=$("#nn").value.trim();if(!n)return;cfg.items.push({id:"i"+Date.now(),n,t:$("#nt").value,u:$("#nu").value.trim(),w:$("#nw").value});await scfg();rSe()};
  $("#cs").onclick=async()=>{cfg.cats=$("#ct").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.search(/[:：]/);return i<0?{n:l}:{n:l.slice(0,i).trim(),s:l.slice(i+1).split(/[,、，]/).map(x=>x.trim()).filter(Boolean)}});await scfg();$("#cs").textContent="已儲存 ✓"};
  $("#idd").onchange=async()=>{cfg.itemDay=$("#idd").value;idate=null;await scfg()};
  $("#fxs").onclick=async()=>{cfg.fix=$("#fx").value.split("\n").map(l=>l.trim()).filter(Boolean);await scfg();$("#fxs").textContent="已儲存 ✓"};
  $("#tks").onclick=async()=>{cfg.trk=$("#tk").value.split("\n").map(l=>l.trim()).filter(Boolean);cfg.rent=$("#rn").value.split(/[,、，]/).map(x=>x.trim()).filter(Boolean);await scfg();$("#tks").textContent="已儲存 ✓"};
- $("#sc").onclick=async()=>{const f=s=>s.split(",").map(x=>x.trim()).filter(Boolean);cfg.cur=f($("#cu").value);cfg.pay=f($("#pa").value);await scfg();$("#sc").textContent="已儲存 ✓"}}
+ $("#sc").onclick=async()=>{const f=s=>s.split(",").map(x=>x.trim()).filter(Boolean);cfg.cur=f($("#cu").value);await scfg();$("#sc").textContent="已儲存 ✓"};
+ plEd($("#plg"),{title:"付款方式",note:"可以加入、改名、刪除和調整次序。改名會同時更新所有已記錄的支出;刪除只是以後選單不再出現,過去的記錄不受影響。",get:()=>cfg.pay,set:async a=>{cfg.pay=a;await scfg()},ren:(a,b)=>plRen(0,a,b),protect:["樂天Pay(積分)","八達通"]})}
 /* ---------- charts (same set as the 2026 Excel) ---------- */
 const PAL=["#2f7fd1","#e8802a","#7a8b99","#e6b422","#3aa17e","#9b59b6","#d9534f","#8c6d46"];
 let chY=null,chM=null,chC=null;
@@ -384,7 +398,7 @@ const TPSTN={"新井薬師前":"Araiyakushi-mae","恵比寿":"Ebisu","浜松町"
 const TPCOL={"定期券":["#fff","#1d1d1b","#9a9a94"],"Suicaカード":["#2e9e5b","#fff","#2e9e5b"],"Pasmoカード":["#f48fb1","#1d1d1b","#f48fb1"],"現金":["#f5c518","#1d1d1b","#f5c518"],"其餘":["#8ecdf5","#1d1d1b","#8ecdf5"]};
 const tpPill=x=>{const k=x.pc?"定期券":(TPCOL[x.m]?x.m:"其餘"),c=TPCOL[k];return`<b style="display:inline-block;padding:1px 8px;border-radius:10px;background:${c[0]};color:${c[1]};border:1px solid ${c[2]}">${tpY(x.a)}</b>`};
 const tpLeg=()=>'<div class="mu" style="margin-top:6px">金額顏色:'+Object.entries(TPCOL).map(([k,c])=>`<b style="display:inline-block;margin:0 4px;padding:0 7px;border-radius:10px;background:${c[0]};color:${c[1]};border:1px solid ${c[2]}">${k}</b>`).join("")+'</div>';
-const TPPM=["Suicaカード","Pasmoカード","現金","その他"];
+const TPPM0=["Suicaカード","Pasmoカード","現金","その他"],tpPM=()=>tpc().pm&&tpc().pm.length?tpc().pm:TPPM0;
 const TPU={o:"往返公司 Office Travel",p:"私人 Personal Travel",b:"出差 Business travel",c:"商務會議 Customer visit"},TPUS={o:"公司往返",p:"私人",b:"出差",c:"商務會議"};
 let tpM=TODAY.slice(0,7),tpD=TODAY,tpE=null,tpPE=null,tpPre=null,tpAT=false,tpET=false,tpCh=[];
 const tpc=()=>{const t=cfg.tr||(cfg.tr={});t.stn=t.stn||{};t.lf=t.lf||{};t.pt=t.pt||[];t.nm=t.nm||[];t.fo=t.fo||{};return t};
@@ -455,7 +469,7 @@ async function rTp(){
  <div class="r"><div><label>起站</label><input type="search" id="tpf" list="tpsl" autocomplete="off"></div><div><label>終站</label><input type="search" id="tpt" list="tpsl" autocomplete="off"></div></div>
  <datalist id="tpsl">${stl.map(s=>`<option value="${esc(s)}" label="${esc((enm(s)||"")+(sc[s]?" ("+sc[s]+")":""))}">`).join("")}</datalist><datalist id="tpnl">${tpc().nm.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
  <button class="btn g" id="tpsw">⇄ 對調起終站</button><div id="tpen"></div>
- <div class="r"><div><label>付款</label><select id="tpp"><option value="m">定期券涵蓋</option>${TPPM.map(x=>`<option value="${x}">${x}</option>`).join("")}</select></div><div><label>金額 (JPY)</label><input id="tpa" type="number" inputmode="numeric"></div></div>
+ <div class="r"><div><label>付款</label><select id="tpp"><option value="m">定期券涵蓋</option>${tpPM().map(x=>`<option value="${x}">${x}</option>`).join("")}</select></div><div><label>金額 (JPY)</label><input id="tpa" type="number" inputmode="numeric"></div></div>
  <p class="mu" id="tph" style="min-height:1.4em"></p><div id="tpsp"></div>
  <label>用處</label><select id="tpu">${Object.keys(TPU).map(u=>`<option value="${u}">${esc(TPU[u])}</option>`).join("")}</select>
  <div id="tpnw"><label>會議/出差名稱(報銷用)</label><input type="search" id="tpn" list="tpnl" autocomplete="off"></div>
@@ -479,7 +493,7 @@ async function rTp(){
  const P=tpPre||{};tpPre=null;
  $("#tpd").value=P.d||(tpM===TODAY.slice(0,7)?TODAY:tpM+"-01");if(!P.d&&tpM!==TODAY.slice(0,7))tpD=$("#tpd").value;
  if(!P.d&&tpM===TODAY.slice(0,7))$("#tpd").value=tpD.slice(0,7)===tpM?tpD:TODAY;
- $("#tpf").value=P.f||"";$("#tpt").value=P.t||"";$("#tpp").value=P.pc?"m":(P.m||tpc().lm||TPPM[0]);$("#tpu").value=P.u||"o";$("#tpn").value=P.n||"";
+ if(P.m&&![...$("#tpp").options].some(o=>o.value===P.m))$("#tpp").add(new Option(P.m,P.m));$("#tpf").value=P.f||"";$("#tpt").value=P.t||"";$("#tpp").value=P.pc?"m":(P.m||tpc().lm||tpPM()[0]);$("#tpu").value=P.u||"o";$("#tpn").value=P.n||"";
  tpCv=P.cv||0;tpFull=P.cv?P.a+P.cv:0;tpAT=P.a!=null;if(tpAT){$("#tpa").value=P.a;$("#tph").textContent=P.cv?"金額為估算,可手動修改":""}else tpAuto();
  tpEn();tpNameVis();tpSpl();
  const dn=()=>{if(!$("#tpn").value&&/[bc]/.test($("#tpu").value)){const l=((mo.days[$("#tpd").value]||{}).tr||[]).filter(x=>x.n).pop();if(l)$("#tpn").value=l.n}};dn();
@@ -656,6 +670,12 @@ function tpSM(){const el=$("#tpsm");if(!el)return;const no=Object.keys(tpSC).fil
   const ex=(tpSC[b]||0)>0||enm(b)||Object.keys(tpc().stn).includes(b);
   if(!confirm("把「"+a+"」("+(tpSC[a]||0)+" 次)全部改為「"+b+"」?"+(ex?"\n「"+b+"」已經存在,兩者會合併。":""))) return;
   const n=await tpRename(a,b);await rTp();msg("已更改 "+n+" 處 ✓")}}
+
+/* 設定頁:交通費付款方式清單(定期券是特別選項,不在清單內;新增的方式在列表上用淺藍色顯示) */
+async function tpPmRen(a,b){let n=0;const c=tpc();for(const k of idx){const d0=k.slice(1)+"-01",mo=await gm(d0);let ch=false;Object.values(mo.days).forEach(x=>(x.tr||[]).forEach(t=>{if(t.m===a){t.m=b;ch=true;n++}}));if(ch)await sm(d0)}
+ if(c.lm===a)c.lm=b;await scfg();return n}
+const _rSe=rSe;rSe=function(){_rSe();const h=document.createElement("div");h.className="cd";$("#se").appendChild(h);
+ plEd(h,{title:"交通費的付款方式",note:"交通費輸入時的付款選單(「定期券涵蓋」是固定選項,不在這裏)。Suica 綠色、Pasmo 粉紅、現金 黃色,其餘淺藍色。改名會同時更新所有已記錄的行程。",get:()=>tpPM(),set:async a=>{tpc().pm=a;await scfg()},ren:tpPmRen,protect:["Suicaカード","Pasmoカード","現金"]})};
 
 /* ---------- Dropbox (OAuth PKCE, App Folder) ---------- */
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
