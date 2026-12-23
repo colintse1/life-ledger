@@ -100,8 +100,8 @@ const trvTxt=o=>{const f=v=>v.toLocaleString(undefined,{maximumFractionDigits:2}
  return k.map(c=>c==="JPY"?`JPY ${f(o[c].a)}`:`${c} ${f(o[c].a)}(${o[c].n} 筆)→ 折合日圓 ${f(o[c].j)}${o[c].miss?` <span style="color:var(--bad)">⚠ ${o[c].miss} 筆未折算</span>`:""}`).join("<br>")+`<br><b>旅行支出合計(日圓+已折算) ${f(o.J.t)}</b>`};
 async function rIn(){
  if(!idate)idate=cfg.itemDay==="t"?TODAY:YDAY;
- const wd=addD(idate,1)>TODAY?TODAY:addD(idate,1),dY=await gd(ed),dI=await gd(idate),dT=await gd(wd),it=cfg.items.filter(i=>!i.off),E=ei!=null&&dY.e[ei]?dY.e[ei]:null;
- const rows=it.map(i=>{const d=i.w==="t"?dT:dI;return`<label>${esc(i.n)}${i.u?"("+esc(i.u)+")":""} <span class="mu">${i.w==="t"?"記在 "+wd:idate}</span></label>${fld(i,d.v[i.id])}`}).join("");
+ const dY=await gd(ed),dI=await gd(idate),it=cfg.items.filter(i=>!i.off),E=ei!=null&&dY.e[ei]?dY.e[ei]:null;
+ const rows=it.map(i=>{const d=dI;return`<label>${esc(i.n)}${i.u?"("+esc(i.u)+")":""} <span class="mu">${idate}</span></label>${fld(i,d.v[i.id])}`}).join("");
  const ex=dY.e.map((x,n)=>`<div class="it"><span>${esc(x.n)}${x.p?` <span class="mu">${esc(x.p)}</span>`:""}<br><span class="mu">${esc([x.g,x.s].filter(Boolean).join(" › "))}${x.t?" #"+esc(x.t):""}${x.tt?" ・"+TT[x.tt]:""}${x.sp?" ・其中 "+Object.entries(x.sp).map(([k,v])=>k+" "+v.toLocaleString()).join("、"):""}${x.k===false?" ・不計入合計":""}</span></span><span style="text-align:right">${x.a.toLocaleString()} ${esc(x.c)}${x.tv!=null&&x.tc&&x.tc!==x.c?`<br><span class="mu">→ ${esc(x.tc)} ${x.tv.toLocaleString(undefined,{maximumFractionDigits:2})}${x.r?" (匯率 "+(+(+x.r).toPrecision(6))+")":""}</span>`:""}${(x.tt==="x"||x.g==="旅行")&&x.c!=="JPY"&&x.tv==null?`<br><span style="color:var(--bad)">⚠ 未折算日圓</span>`:""}<br><button class="x" data-tt="${n}">${x.tt==="x"?"取消公務":"標記公務"}</button><button class="x" data-ex="${n}">編輯</button><button class="x" data-del="${n}">刪除</button></span></div>`).join("");
  const ev=E||{},ecur=ev.c||lastCur,epay=ev.p!=null?ev.p:lastPay,etcv=ev.tc||(cfg.cur.includes("JPY")?"JPY":cfg.cur[0]),erv=ev.tv!=null?(ev.r!=null?+(+ev.r).toPrecision(8):""):((cfg.lastRate||{})[ecur+">"+etcv]||""),etvv=ev.tv!=null?ev.tv:"";
  $("#in").innerHTML=`<div class="cd"><h2>日期</h2><div class="r"><div><label>支出日期(預設今天)</label><input type="date" id="ed" value="${ed}" max="${TODAY}"></div><div><label>每日項目日期(預設${cfg.itemDay==="t"?"今天":"昨天"})</label><input type="date" id="id" value="${idate}" max="${TODAY}"></div></div></div>
@@ -125,9 +125,9 @@ async function rIn(){
   const t=parseFloat($("#etv").value);$("#etvn").textContent=c1===c2?"原幣與折算幣種相同,不會儲存折算":(a>0&&t>0?a+" "+c1+" → "+t.toLocaleString(undefined,{maximumFractionDigits:2})+" "+c2:"")};
  $("#erate").addEventListener("input",()=>{cvM="r";cvUp()});$("#etv").addEventListener("input",()=>{cvM="t";cvUp()});$("#ea").addEventListener("input",cvUp);
  const cvRt=()=>{if(E)return cvUp();const r=(cfg.lastRate||{})[$("#ec").value+">"+$("#etc").value];$("#erate").value=r||"";cvM="r";cvUp()};$("#ec").addEventListener("change",cvRt);$("#etc").addEventListener("change",cvRt);cvUp();
- $("#sdv").onclick=async()=>{for(const i of it){const d=i.w==="t"?dT:dI,v=$("#f_"+i.id).value;
+ $("#sdv").onclick=async()=>{for(const i of it){const d=dI,v=$("#f_"+i.id).value;
    if(v==="")delete d.v[i.id];else d.v[i.id]=i.t==="yn"?v:Number(v)}
-   await sm(idate);await sm(wd);$("#sdv").textContent="已儲存 ✓";setTimeout(()=>$("#sdv")&&($("#sdv").textContent="儲存每日項目"),1500)};
+   await sm(idate);$("#sdv").textContent="已儲存 ✓";setTimeout(()=>$("#sdv")&&($("#sdv").textContent="儲存每日項目"),1500)};
  $("#aex").onclick=async()=>{const n=$("#en").value.trim();let a=parseFloat($("#ea").value);if(!n||isNaN(a))return;
    lastCur=$("#ec").value;lastPay=$("#ep").value;const p=lastPay,tt=$("#etx").value,g=$("#eg").value,s=$("#es").value,k=$("#ek").checked&&p!=="樂天Pay(積分)";
    if(tt==="r"||$("#erf").value==="1")a=-Math.abs(a);const en={n,a,c:lastCur,p,g,s,t:$("#et").value.trim(),k};if(tt)en.tt=tt;if($("#ez").checked)en.z=true;
@@ -165,15 +165,15 @@ let plB=false;function plEd(el,o){const L=o.get(),bt=(c,i,t)=>`<button class="x"
  el.querySelector(".lpadd").onclick=async()=>{const b=el.querySelector(".lpnew").value.trim();if(!b)return;if(L.includes(b)){say("⚠ 已經有「"+b+"」");return}await save(L.concat(b))}}
 async function plRen(f,a,b){let n=0;for(const k of idx){const d0=k.slice(1)+"-01",mo=await gm(d0);let ch=false;Object.values(mo.days).forEach(x=>x.e.forEach(e=>{if(e.p===a){e.p=b;ch=true;n++}}));if(ch)await sm(d0)}
  Object.values(FQ).forEach(v=>{if(v.p===a)v.p=b});await sv("freq",FQ);if(lastPay===a)lastPay=b;return n}
-function rSe(){const it=cfg.items.map((i,n)=>`<div class="it"><span>${esc(i.n)} <span class="mu">${i.t==="yn"?"是/否":i.t==="int"?"整數":"小數"}・${i.w==="t"?"記今天":"記昨天"}${i.off?"・已停用":""}</span></span><button class="x" data-tg="${n}">${i.off?"啟用":"停用"}</button></div>`).join("");
- $("#se").innerHTML=`<div class="cd"><h2>每日項目</h2>${it}<label>新增項目名稱</label><input id="nn"><div class="r"><div><label>類型</label><select id="nt"><option value="int">整數</option><option value="num">小數</option><option value="yn">是/否</option></select></div><div><label>單位</label><input id="nu"></div></div><label>記錄哪一天</label><select id="nw"><option value="y">昨天</option><option value="t">今天</option></select><button class="btn" id="ni">新增項目</button></div>
+function rSe(){const it=cfg.items.map((i,n)=>`<div class="it"><span>${esc(i.n)} <span class="mu">${i.t==="yn"?"是/否":i.t==="int"?"整數":"小數"}${i.off?"・已停用":""}</span></span><button class="x" data-tg="${n}">${i.off?"啟用":"停用"}</button></div>`).join("");
+ $("#se").innerHTML=`<div class="cd"><h2>每日項目</h2>${it}<label>新增項目名稱</label><input id="nn"><div class="r"><div><label>類型</label><select id="nt"><option value="int">整數</option><option value="num">小數</option><option value="yn">是/否</option></select></div><div><label>單位</label><input id="nu"></div></div><button class="btn" id="ni">新增項目</button></div>
  <div class="cd"><h2>分類(每行一個,冒號後是子分類,用逗號分隔)</h2><textarea id="ct">${esc(cfg.cats.map(c=>c.n+(c.s&&c.s.length?": "+c.s.join(","):"")).join("\n"))}</textarea><button class="btn" id="cs">儲存分類</button></div>
- <div class="cd"><h2>每日項目的預設日期</h2><select id="idd"><option value="y"${cfg.itemDay==="t"?"":" selected"}>昨天(今天輸入昨天的數據;體重記今天)</option><option value="t"${cfg.itemDay==="t"?" selected":""}>今天</option></select></div>
+ <div class="cd"><h2>每日項目的預設日期</h2><select id="idd"><option value="y"${cfg.itemDay==="t"?"":" selected"}>昨天(今天輸入昨天的數據;全部項目都記在所選日期)</option><option value="t"${cfg.itemDay==="t"?" selected":""}>今天</option></select></div>
  <div class="cd"><h2>必然支出的自動規則(每行一個)</h2><p class="mu">符合規則的支出,輸入時「必然支出」會自動打勾(仍可逐筆更改)。寫法:「分類›子分類」、「分類」、項目名稱(名稱包含該字),後面可加「>金額」表示金額達到該數才算,例如 Sompo>50000。</p><textarea id="fx">${esc((cfg.fix||DEFFIX).join("\n"))}</textarea><button class="btn" id="fxs">儲存規則</button></div>
  <div class="cd"><h2>年度總覽的追蹤項目(每行一個)</h2><p class="mu">寫法:「顯示名稱=其中飲酒」(只計輸入支出時「其中飲酒金額」那部分,例如買酒=其中飲酒;也可寫「其中煙」)、「顯示名稱=分類›子分類」、「顯示名稱=分類」或只寫分類名稱、子分類名稱(例如 ガソリン、駐車場;只有一個分類用了這個子分類名才行),或直接寫項目名稱(名稱包含該字就計入)。</p><textarea id="tk">${esc((cfg.trk||[]).join("\n"))}</textarea><h2 style="margin-top:12px">租金收入項目名稱(用逗號分隔)</h2><input id="rn" value="${esc((cfg.rent||[]).join(","))}"><button class="btn" id="tks">儲存追蹤項目</button></div>
  <div class="cd"><h2>幣種(用逗號分隔)</h2><input id="cu" value="${esc(cfg.cur.join(","))}"><button class="btn" id="sc">儲存</button></div><div class="cd" id="plg"></div>`;
  document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=async()=>{const i=cfg.items[+b.dataset.tg];i.off=!i.off;await scfg();rSe()});
- $("#ni").onclick=async()=>{const n=$("#nn").value.trim();if(!n)return;cfg.items.push({id:"i"+Date.now(),n,t:$("#nt").value,u:$("#nu").value.trim(),w:$("#nw").value});await scfg();rSe()};
+ $("#ni").onclick=async()=>{const n=$("#nn").value.trim();if(!n)return;cfg.items.push({id:"i"+Date.now(),n,t:$("#nt").value,u:$("#nu").value.trim()});await scfg();rSe()};
  $("#cs").onclick=async()=>{cfg.cats=$("#ct").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.search(/[:：]/);return i<0?{n:l}:{n:l.slice(0,i).trim(),s:l.slice(i+1).split(/[,、，]/).map(x=>x.trim()).filter(Boolean)}});await scfg();$("#cs").textContent="已儲存 ✓"};
  $("#idd").onchange=async()=>{cfg.itemDay=$("#idd").value;idate=null;await scfg()};
  $("#fxs").onclick=async()=>{cfg.fix=$("#fx").value.split("\n").map(l=>l.trim()).filter(Boolean);await scfg();$("#fxs").textContent="已儲存 ✓"};
