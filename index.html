@@ -116,7 +116,7 @@ async function rIn(){
  <label>折算金額(可直接輸入,匯率會自動算出)</label><input id="etv" type="number" inputmode="decimal" step="any" value="${etvv}"><div class="mu" id="etvn" style="min-height:20px"></div>
  <div class="r"><div><label>其中飲酒金額(可輸入算式,T=總額)</label><input id="ew" value="${E&&E.sp&&E.sp["飲酒"]?E.sp["飲酒"]:""}" placeholder="例如 T-1344-107"></div><div><label>其中煙金額</label><input id="esk" value="${E&&E.sp&&E.sp["煙"]?E.sp["煙"]:""}" placeholder="例如 580"></div></div>
  <label><input type="checkbox" id="ek" ${E&&E.k===false?"":"checked"} style="width:auto"> 計入每日合計</label>
- <label><input type="checkbox" id="ez" ${E&&E.z?"checked":""} style="width:auto"> 必然支出(例如水電煤、供樓;不計入每日消費和每日平均)</label><button class="btn" id="aex">${E?"更新支出":"加入支出"}</button>${E?` <button class="btn g" id="cex">取消編輯</button>`:""}</div>
+ <label><input type="checkbox" id="ez" ${E&&E.z?"checked":""} style="width:auto"> 必然支出(例如水電煤、供樓;不計入每日消費和每日平均)</label>${E?`<label>這筆支出的日期(輸入錯了可以在這裏改)</label><input type="date" id="emv" value="${ed}" max="${TODAY}">`:""}<button class="btn" id="aex">${E?"更新支出":"加入支出"}</button>${E?` <button class="btn g" id="cex">取消編輯</button>`:""}</div>
  <div class="cd"><h2>${ed} 的支出</h2>${ex||'<span class="mu">還沒有記錄</span>'}<div class="it"><b>合計</b><b>${esc(tot(dY.e))}</b></div></div>`;
  $("#ed").onchange=e=>{ed=e.target.value||TODAY;ei=null;rIn()};$("#id").onchange=e=>{idate=e.target.value||(cfg.itemDay==="t"?TODAY:YDAY);rIn()};document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>pick(b.dataset.ch));
  fixTouched=!!E;fixName=E?E.n:"";$("#eg").onchange=()=>{$("#es").innerHTML=subOpts($("#eg").value,"");updFix()};$("#es").onchange=updFix;$("#en").addEventListener("input",updFix);$("#ea").addEventListener("input",updFix);$("#ez").onclick=()=>{fixTouched=true;fixName=$("#en").value};
@@ -138,7 +138,7 @@ async function rIn(){
    if(en.t&&(cfg.tagl||[])[0]!==en.t){cfg.tagl=[en.t,...(cfg.tagl||[]).filter(x=>x!==en.t)].slice(0,60);await scfg()}
    const tcv=$("#etc").value,tvv=parseFloat($("#etv").value),rrv=parseFloat($("#erate").value);
    if(tcv!==lastCur&&tvv>0){en.tv=(a<0?-1:1)*Math.round(tvv*100)/100;en.tc=tcv;en.r=rrv>0?rrv:Math.abs(tvv/a);(cfg.lastRate||(cfg.lastRate={}))[lastCur+">"+tcv]=en.r;await scfg()}
-   if(E){dY.e[ei]=en;ei=null}else{dY.e.push(en);bump(n,Math.abs(a),lastCur,p,g,s,tt,a<0&&tt!=="r");await sv("freq",FQ)}
+   if(E){const nd=($("#emv")||{}).value||ed;if(nd!==ed){dY.e.splice(ei,1);(await gd(nd)).e.push(en);await sm(nd);msg("已把這筆支出移到 "+nd)}else dY.e[ei]=en;ei=null}else{dY.e.push(en);bump(n,Math.abs(a),lastCur,p,g,s,tt,a<0&&tt!=="r");await sv("freq",FQ)}
    await sm(ed);rIn()};
  if(E)$("#cex").onclick=()=>{ei=null;rIn()};
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const x=dY.e[+b.dataset.del];if(!x||!confirm("確定刪除這筆支出?\n\n"+x.n+"\n"+x.a.toLocaleString()+" "+x.c+"\n日期:"+ed+"\n\n刪除後無法復原。"))return;dY.e.splice(+b.dataset.del,1);ei=null;await sm(ed);rIn()});
