@@ -250,7 +250,7 @@ async function rCh(){
  const rk=Object.entries(R.items).sort((a,b)=>b[1]-a[1]),tp=rk.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0),top5=rk.slice(0,5);
  h+=sBar("項目排行前五名(每月)",MN,top5.map(([k])=>({n:k,v:R.itemM[k]})));
  h+=sPie("項目排行前五名(佔比)",top5.map(([k,v])=>({n:k,v})));
- let c2=0;h+=card("項目排行(全年前 15;不含必然支出、外幣換算項目、旅行分類和住民稅)",`<table class="rk">${rk.slice(0,15).map(([k,v],i)=>{c2+=v;return`<tr><td>${i+1}</td><td>${esc(k)}</td><td>${Math.round(v).toLocaleString()}</td><td>${tp?Math.round(v/tp*1000)/10:0}%</td><td>${tp?Math.round(c2/tp*1000)/10:0}%</td></tr>`}).join("")}</table><p class="mu">百分比以全年正數項目合計為基數;可能與 Excel 的基數略有不同。</p>`);
+ let c2=0;h+=card("項目排行(全年前 200;不含必然支出、外幣換算項目、旅行分類和住民稅)",`<table class="rk">${rk.slice(0,200).map(([k,v],i)=>{c2+=v;return`<tr><td>${i+1}</td><td>${esc(k)}</td><td>${Math.round(v).toLocaleString()}</td><td>${tp?Math.round(v/tp*1000)/10:0}%</td><td>${tp?Math.round(c2/tp*1000)/10:0}%</td></tr>`}).join("")}</table><p class="mu">百分比以全年正數項目合計為基數;可能與 Excel 的基數略有不同。</p>`);
  h+=sLine("每月指數(每月飲酒日數、行動次數、吸煙日數)",MN,[{n:"飲酒月結",v:mo12.map(x=>x.m<=last?x.F:null)},{n:"行動月結",v:mo12.map(x=>x.m<=last?x.G:null)},{n:"吸煙月結",v:mo12.map(x=>x.m<=last?x.H:null)}]);
  const dl=R.yr.last,dlab=Array.from({length:dl},(_,i)=>i+1);
  h+=sLine("每日累積百分比",dlab,[{n:"飲酒總比率",v:R.yr.O},{n:"行動總比率",v:R.yr.P},{n:"吸煙總比率",v:R.yr.Q}],{pct:true});
@@ -406,7 +406,7 @@ async function doReport(){const P=period(),o=$("#sro");o.innerHTML='<div class="
    {const ra=e.a>0?val/e.a:1,spl=e.a>0?(e.sp||{}):{};let main=val;for(const kk in spl){const pv=spl[kk]*ra;main-=pv;cats[kk]=(cats[kk]||0)+pv}cats[e.g||"(未分類)"]=(cats[e.g||"(未分類)"]||0)+main}
    if(!e.z&&e.c===cur&&e.g!=="旅行"&&!/住民[税稅]/.test(e.n)){const k=nm0(e.n);items[k]=(items[k]||0)+val}}}
  ml.forEach(m=>{const[y,mm]=m.split("-").map(Number),full=P.f<=m+"-01"&&P.to>=m+"-"+pad(DIM(y,mm));if(full){const mo=M[mk(m+"-01")];((mo&&mo.inc)||[]).forEach(i=>{inc[i.c]=(inc[i.c]||0)+i.a;if(i.c===cur)mon[m].inc+=i.a})}});
- const crAll=Object.entries(cats).filter(([k,v])=>Math.abs(v)>0.005).sort((a,b)=>b[1]-a[1]),cr=crAll.filter(x=>x[1]>0),ctot=cr.reduce((a,x)=>a+x[1],0),ir=Object.entries(items).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ const crAll=Object.entries(cats).filter(([k,v])=>Math.abs(v)>0.005).sort((a,b)=>b[1]-a[1]),cr=crAll.filter(x=>x[1]>0),ctot=cr.reduce((a,x)=>a+x[1],0),ir=Object.entries(items).sort((a,b)=>b[1]-a[1]).slice(0,200);
  const kv=(a,b)=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`,txtC=o=>Object.entries(o).filter(([c,a])=>a).map(([c,a])=>fmt2(a)+" "+esc(c)).join("<br>")||"—";
  let h=card("期間報告 — "+P.l,`<table class="rk">${kv("總消費(計入每日合計)",txtC(sp))}${kv("其中必然支出",txtC(fx))}${kv("總收入(只計完整月份)",txtC(inc))}${kv("總步行步數",steps.toLocaleString()+"(有記錄 "+sd+" 天,平均每天 "+(sd?Math.round(steps/sd).toLocaleString():"—")+")")}${kv("總吸煙支數",cig.toLocaleString()+(cigY?"(另有舊記法「有吸煙」"+cigY+" 天)":""))}${kv("總行動數(共同活動次數)",act.toLocaleString())}${kv("飲酒日數",drk+" 天")}${kv("Tata 公務支出 / 公司退回",Object.keys(tata).length?Object.entries(tata).map(([c,t])=>fmt2(t.x)+" / "+fmt2(t.r)+" "+esc(c)).join("<br>"):"—")}</table><p class="mu">各幣種分開計算,不換算;有換算值的外幣記錄按換算值計入該幣種。收入是每月手動輸入的數字,只計算整個月份都在期間內的月份。圖表和分類使用的幣種:${esc(cur)}。</p>`);
  const labs=[],Q=[],P2=[],S=[];
@@ -416,7 +416,7 @@ async function doReport(){const P=period(),o=$("#sro");o.innerHTML='<div class="
  if(ml.length>1){h+=sBar("每月消費("+cur+")",ml,[{n:"每月消費",v:ml.map(m=>mon[m].sp)}]);h+=sBar("每月步數",ml,[{n:"每月步數",v:ml.map(m=>mon[m].st)}])}
  h+=sPie("分類消費("+cur+",前 8 名)",cr.slice(0,8).map(([n,v])=>({n,v})));
  h+=card("分類消費("+cur+")",`<table class="rk">${crAll.map(([k,v])=>`<tr><td>${esc(k)}</td><td></td><td>${fmt2(v)}</td><td>${ctot?Math.round(v/ctot*1000)/10:0}%</td></tr>`).join("")}</table><p class="mu">退款(負數)已從分類扣除。</p>`);
- h+=card("項目排行(前 10;不含必然支出、外幣換算項目、旅行分類和住民稅)",`<table class="rk">${ir.map(([k,v],i)=>`<tr><td>${i+1}</td><td>${esc(k)}</td><td>${fmt2(v)}</td></tr>`).join("")}</table>`);
+ h+=card("項目排行(前 200;不含必然支出、外幣換算項目、旅行分類和住民稅)",`<table class="rk">${ir.map(([k,v],i)=>`<tr><td>${i+1}</td><td>${esc(k)}</td><td>${fmt2(v)}</td></tr>`).join("")}</table>`);
  if(ml.length>1)h+=card("按月",`<table class="rk">${ml.map(m=>`<tr><td>${m}</td><td>${fmt2(mon[m].sp)}</td><td>${fmt2(mon[m].inc)}</td><td>${mon[m].st.toLocaleString()}步</td></tr>`).join("")}</table><p class="mu">欄位:月份、消費、收入(${esc(cur)})、步數。</p>`);
  o.innerHTML=h+exBtns();
  const hd=a=>Object.assign(a,{hd:1}),detail=[];for(const{d,x}of days)for(const e of x.e)detail.push([d,e.n,fm2(e.a),e.c,e.g||"",e.s||"",e.p||"",e.t||"",e.tt?TT[e.tt]:"",e.k===false?"否":"是",e.sp&&e.sp["飲酒"]||"",e.sp&&e.sp["煙"]||"",e.tv!=null?fm2(e.tv):"",e.tv!=null?e.tc:"",e.r!=null?+(+e.r).toPrecision(6):""]);
